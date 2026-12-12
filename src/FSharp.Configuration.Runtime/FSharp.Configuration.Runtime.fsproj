@@ -36,8 +36,8 @@
     <PackageReference Include="FSharp.Core" Version="8.0.301" />
   </ItemGroup>
   <Target Name="BeforeBuild">
-    <MSBuild Projects="..\FSharp.Configuration.DesignTime\FSharp.Configuration.DesignTime.fsproj" Targets="Restore" />
-    <MSBuild Projects="..\FSharp.Configuration.DesignTime\FSharp.Configuration.DesignTime.fsproj" Targets="Build" Properties="Configuration=$(Configuration);TargetFramework=$(TargetFramework)" />
+    <MSBuild Projects="..\FSharp.Configuration.DesignTime\FSharp.Configuration.DesignTime.fsproj" Targets="Restore" RemoveProperties="TargetFramework;TargetFrameworks;IsCrossTargetingBuild" Properties="TargetFramework=netstandard2.0" />
+    <MSBuild Projects="..\FSharp.Configuration.DesignTime\FSharp.Configuration.DesignTime.fsproj" Targets="Build" RemoveProperties="TargetFramework;TargetFrameworks;IsCrossTargetingBuild" Properties="Configuration=$(Configuration);TargetFramework=netstandard2.0" />
   </Target>
   <Import Project="..\..\.paket\Paket.Restore.targets" />
 </Project>

@@ -51,6 +51,10 @@ let internal typedAppSettings(context: Context) =
 
                         try
                             let filePath = findConfigFile context.ResolutionFolder configFileName
+
+                            if not(System.IO.File.Exists filePath) then
+                                failwithf "configuration file '%s' was not found" filePath
+
                             let fileMap = ExeConfigurationFileMap(ExeConfigFilename = filePath)
 
                             let config =
@@ -181,8 +185,8 @@ let internal typedAppSettings(context: Context) =
 
                             context.WatchFile filePath
                             typeDef
-                        with _ ->
-                            typeDef
+                        with ex ->
+                            failwithf "Error loading AppSettings from '%s': %s" configFileName ex.Message
                     | x -> failwithf "unexpected parameter values %A" x
         )
 
