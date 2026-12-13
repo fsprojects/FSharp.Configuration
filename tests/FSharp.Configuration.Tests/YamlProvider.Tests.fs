@@ -90,6 +90,37 @@ let tests =
                 settings.Save tempFile
                 assertFilesAreEqual tempFile (getPath "Settings2.yaml"))
 
+            testCase "Whole-number float values are saved with a decimal point and can be loaded back" (fun _ ->
+                let settings = Settings()
+                settings.JustStuff.SomeDoubleValue <- 1.0
+                let text = settings.ToString()
+                Expect.stringContains text "SomeDoubleValue: 1.0" "float keeps its decimal point"
+                let reloaded = Settings()
+                reloaded.LoadText text
+                Expect.equal reloaded.JustStuff.SomeDoubleValue 1.0 "round-trips")
+
+            testCase "Non-finite float values are saved and can be loaded back" (fun _ ->
+                let values =
+                    [
+                        Double.NaN, ".nan"
+                        Double.PositiveInfinity, ".inf"
+                        Double.NegativeInfinity, "-.inf"
+                    ]
+
+                for value, literal in values do
+                    let settings = Settings()
+                    settings.JustStuff.SomeDoubleValue <- value
+                    let text = settings.ToString()
+                    Expect.stringContains text ("SomeDoubleValue: " + literal) "non-finite float uses YAML literal"
+
+                    let reloaded = Settings()
+                    reloaded.LoadText text
+
+                    if Double.IsNaN value then
+                        Expect.isTrue (Double.IsNaN reloaded.JustStuff.SomeDoubleValue) "NaN round-trips"
+                    else
+                        Expect.equal reloaded.JustStuff.SomeDoubleValue value "infinity round-trips")
+
             testCase "Can save settings to the file it was loaded from last time" (fun _ ->
                 let settings = Settings()
                 let tempFile = Path.GetTempFileName()

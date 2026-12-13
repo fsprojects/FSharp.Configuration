@@ -33,6 +33,9 @@ module Parser =
             | ValueParser.TimeSpan x -> TimeSpan x
             | ValueParser.Uri x -> Uri x
             | ValueParser.Guid x -> Guid x
+            | ".nan" -> Float Double.NaN
+            | ".inf" -> Float Double.PositiveInfinity
+            | "-.inf" -> Float Double.NegativeInfinity
             | x -> String x
 
         static member FromObj(inferTypesFromStrings: bool) : obj -> Scalar =
@@ -311,6 +314,37 @@ type Root(inferTypesFromStrings: bool) =
 
                             emitter.Emit(YamlDotNet.Core.Events.Scalar(TagName(), formattedValue))
                         | _ -> failwithf "Expected TimeSpan but received %A" value
+                }
+            )
+            .WithTypeConverter(
+                { new IYamlTypeConverter with
+                    member __.Accepts ty =
+                        ty = typeof<double>
+
+                    member __.ReadYaml(parser, ty, rootDeserializer) =
+                        failwith "Not implemented"
+
+                    member __.WriteYaml(emitter: YamlDotNet.Core.IEmitter, value, ty, serializer) =
+                        match value with
+                        | :? double as d ->
+                            // Keep a decimal point so that whole-number floats are read back as floats, not ints
+                            let formattedValue =
+                                if Double.IsNaN d then
+                                    ".nan"
+                                elif Double.IsPositiveInfinity d then
+                                    ".inf"
+                                elif Double.IsNegativeInfinity d then
+                                    "-.inf"
+                                else
+                                    let text = d.ToString("R", System.Globalization.CultureInfo.InvariantCulture)
+
+                                    if text.IndexOfAny [| '.'; 'E'; 'e' |] < 0 then
+                                        text + ".0"
+                                    else
+                                        text
+
+                            emitter.Emit(YamlDotNet.Core.Events.Scalar(TagName(), formattedValue))
+                        | _ -> failwithf "Expected double but received %A" value
                 }
             )
             .Build()
