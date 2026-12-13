@@ -2874,4 +2874,7 @@
   <data name="TextFile" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>TextFile.txt;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;utf-8</value>
   </data>
+  <data name="SemicolonTextFile" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>"semi;colon.txt";System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;utf-8</value>
+  </data>
 </root>

@@ -1,3 +1,9 @@
+#### 4.0.0 - 13.12.2026
+
+- Target .NET 10 and netstandard2.0
+- Ship ResX provider across platforms
+- Refresh build and dependency tooling
+
 #### 3.0.0 - 03.05.2025
 
 - Removed `net461` target from TPDTC
