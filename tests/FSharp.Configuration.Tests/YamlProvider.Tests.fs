@@ -458,6 +458,13 @@ Items:
 """
      >
 
+type CommaSeparatedNumbers =
+    YamlConfig<
+        YamlText="""
+Numbers: 1,2,3,5,6,7,8,9,10
+"""
+     >
+
 [<Tests>]
 let numericTests =
     testList
@@ -484,4 +491,13 @@ let numericTests =
                 Expect.equal mt.Items.[0].Item "asdf" "value"
                 Expect.equal mt.Items.[1].Item "http://fsharp.org/" "value"
                 Expect.equal mt.Items.[2].Item "14" "value")
+
+            testCase "Comma-separated numbers are read as a string, not a number with thousands separators (#170)"
+            <| fun _ ->
+                let sut = CommaSeparatedNumbers()
+                Expect.equal sut.Numbers "1,2,3,5,6,7,8,9,10" "value"
+
+                let reloaded = CommaSeparatedNumbers()
+                reloaded.LoadText(sut.ToString())
+                Expect.equal reloaded.Numbers "1,2,3,5,6,7,8,9,10" "round-trips"
         ]

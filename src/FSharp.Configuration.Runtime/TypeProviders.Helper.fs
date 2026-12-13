@@ -143,7 +143,7 @@ module ValueParser =
 
     [<return: Struct>]
     let (|Float|_|) =
-        tryParseWith(fun x -> Double.TryParse(x, NumberStyles.Any, CultureInfo.InvariantCulture))
+        tryParseWith(fun x -> Double.TryParse(x, NumberStyles.Float, CultureInfo.InvariantCulture))
 
     [<return: Struct>]
     let (|TimeSpan|_|) =
