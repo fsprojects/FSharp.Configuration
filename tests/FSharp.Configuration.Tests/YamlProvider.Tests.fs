@@ -90,6 +90,15 @@ let tests =
                 settings.Save tempFile
                 assertFilesAreEqual tempFile (getPath "Settings2.yaml"))
 
+            testCase "Whole-number float values are saved with a decimal point and can be loaded back" (fun _ ->
+                let settings = Settings()
+                settings.JustStuff.SomeDoubleValue <- 1.0
+                let text = settings.ToString()
+                Expect.stringContains text "SomeDoubleValue: 1.0" "float keeps its decimal point"
+                let reloaded = Settings()
+                reloaded.LoadText text
+                Expect.equal reloaded.JustStuff.SomeDoubleValue 1.0 "round-trips")
+
             testCase "Can save settings to the file it was loaded from last time" (fun _ ->
                 let settings = Settings()
                 let tempFile = Path.GetTempFileName()
