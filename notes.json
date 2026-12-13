@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "cursors": {
+    "labelling_after": null,
+    "investigation_after": 148
+  },
+  "issues": [
+    {
+      "number": 148,
+      "state": "resolution_recommended",
+      "updated_at": "2026-12-13",
+      "note": "Not reproducible on master: Uri saved as single scalar. Commented suggesting closure."
+    }
+  ],
+  "fixes": [],
+  "checks": [
+    {
+      "area": "code",
+      "checked_at": "2026-12-13",
+      "result": "#148 Uri save already works; no fix needed.",
+      "follow_up": "Investigate #167/#66 (list of objects) and #138 (Guid inference)."
+    }
+  ],
+  "completed_actions": [],
+  "priorities": [
+    {
+      "task": 2,
+      "item": "#167/#66 list of objects",
+      "note": "List of objects read as single element; check design-time default instance."
+    },
+    {
+      "task": 3,
+      "item": "#138 Guid inference",
+      "note": "Guid.TryParse in TypeProviders.Helper.fs:153 accepts 32-digit strings; require hyphenated form."
+    }
+  ]
+}
