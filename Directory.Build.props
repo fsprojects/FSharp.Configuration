@@ -8,7 +8,5 @@
     <RepositoryType>git</RepositoryType>
     <Copyright>Copyright 2014-2026</Copyright>
     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
-    <!-- F# language version: at least 6.0 (issue #178), pinned to 8.0 to match the locked FSharp.Core 8.0.403 in paket.dependencies. The netstandard2.0 target is retained in the .fsproj files. Only apply to F# projects so C# fixtures keep their default language version. -->
-    <LangVersion Condition="'$(MSBuildProjectExtension)' == '.fsproj'">8.0</LangVersion>
   </PropertyGroup>
 </Project>
