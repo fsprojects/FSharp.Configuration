@@ -483,6 +483,12 @@ let guidInferenceTests =
                 let settings = HexStringsAndGuids()
                 Expect.equal (box settings.HexString) (box "77a66425d680d2925eb032ef6bcd1111") "value"
 
+            testCase "Loading a 32-digit hex value preserves an existing string property"
+            <| fun _ ->
+                let settings = Settings()
+                settings.LoadText "DB:\n  ConnectionString: 77a66425d680d2925eb032ef6bcd1111"
+                Expect.equal settings.DB.ConnectionString "77a66425d680d2925eb032ef6bcd1111" "loaded value"
+
             testCase "hyphenated guid is still inferred as a guid"
             <| fun _ ->
                 let settings = HexStringsAndGuids()
