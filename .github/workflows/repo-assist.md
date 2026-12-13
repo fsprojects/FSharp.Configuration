@@ -415,7 +415,7 @@ The schema stores only:
 
 - `cursors`: the last issue reached by Tasks 1 and 2, or `null` when a fresh search is required
 - `issues`: the latest still-actionable Repo Assist interaction or investigation state for an issue
-- `fixes`: one record per attempted issue fix, including its PR or branch when known. Each record must contain exactly `issue` (positive issue number), `pr` (positive PR number or `null`), `branch` (non-empty branch string or `null`), `status` (`open`, `merged`, `closed`, or `blocked`), `updated_at` (`YYYY-MM-DD`), and `note` (non-empty text up to 300 characters). Include every field, using `null` when the PR or branch is unknown; issue numbers and non-null PR numbers must be unique.
+- `fixes`: one record per attempted issue fix, including its PR or branch when known. Each record must contain exactly `issue` (positive issue number), `pr` (positive PR number or `null`), `branch` (non-empty branch string up to 120 characters or `null`), `status` (`open`, `merged`, `closed`, or `blocked`), `updated_at` (`YYYY-MM-DD`), and `note` (non-empty text up to 300 characters). Include every field, using `null` when the PR or branch is unknown; issue numbers and non-null PR numbers must be unique.
 - `checks`: only the latest result for each engineering, documentation, QA, testing, release, or maintenance area
 - `completed_actions`: Monthly Activity actions checked off by a maintainer, so they are not proposed again
 - `priorities`: a short queue of concrete follow-up work
