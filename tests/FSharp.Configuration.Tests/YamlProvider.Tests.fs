@@ -108,6 +108,25 @@ let tests =
                 let settings = Settings()
                 Expect.throwsT<InvalidOperationException> (fun () -> settings.Save()) "throws")
 
+            testCase "Loading a non-existent file gives up after a bounded number of retries" (fun _ ->
+                let settings = Settings()
+
+                let missing =
+                    Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"), "missing.yaml")
+
+                let rec isFileNotFound(e: exn) =
+                    match e with
+                    | :? FileNotFoundException -> true
+                    | :? AggregateException as a -> a.InnerExceptions |> Seq.exists isFileNotFound
+                    | _ -> false
+
+                let load =
+                    System.Threading.Tasks.Task.Run(fun () -> Expect.throwsC (fun () -> settings.Load missing) id)
+
+                Expect.isTrue (load.Wait(TimeSpan.FromSeconds 15.)) "Load should terminate within 15 seconds"
+                let ex = load.Result
+                Expect.isTrue (isFileNotFound ex) (sprintf "expected FileNotFoundException but got %O" ex))
+
             testCase "Can loads full settings" (fun _ ->
                 let settings = Settings()
 
