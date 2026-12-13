@@ -149,8 +149,23 @@ module ValueParser =
     let (|TimeSpan|_|) =
         tryParseWith(fun x -> TimeSpan.TryParse(x, CultureInfo.InvariantCulture))
 
+    // Only accept hyphenated forms (D, B, P). Guid.TryParse also accepts the 32-digit "N" form,
+    // which would turn plain hex strings (e.g. 77a66425d680d2925eb032ef6bcd1111) into Guids.
+    let private tryParseHyphenatedGuid(text: string) =
+        let text = text.Trim()
+        let mutable guid = Guid.Empty
+
+        if
+            Guid.TryParseExact(text, "D", &guid)
+            || Guid.TryParseExact(text, "B", &guid)
+            || Guid.TryParseExact(text, "P", &guid)
+        then
+            true, guid
+        else
+            false, guid
+
     [<return: Struct>]
-    let (|Guid|_|) = tryParseWith Guid.TryParse
+    let (|Guid|_|) = tryParseWith tryParseHyphenatedGuid
 
     [<return: Struct>]
     let (|DateTime|_|) =
