@@ -100,7 +100,7 @@ module Parser =
     let private inferListType (targetType: Type) (nodes: Node list) =
         let types =
             nodes
-            |> List.choose (function
+            |> List.choose(function
                 | Scalar x -> Some x
                 | _ -> None)
             |> Seq.groupBy(fun n -> n.UnderlyingType)
@@ -118,11 +118,7 @@ module Parser =
             |> Option.ofNull
 
         let getChangedDelegate x =
-            x
-                .GetType()
-                .GetField("_changed", BindingFlags.Instance ||| BindingFlags.NonPublic)
-                .GetValue x
-            :?> MulticastDelegate
+            x.GetType().GetField("_changed", BindingFlags.Instance ||| BindingFlags.NonPublic).GetValue x :?> MulticastDelegate
 
         let rec update (target: obj) name (updater: Node) =
             match name, updater with
@@ -166,7 +162,7 @@ module Parser =
 
         and makeListItemUpdaters (itemType: Type) (itemNodes: Node list) =
             itemNodes
-            |> List.choose (function
+            |> List.choose(function
                 | Scalar x -> Some x.BoxedValue
                 | Map m ->
                     let mapItem = Activator.CreateInstance itemType
@@ -208,11 +204,11 @@ module Parser =
                 // What if the ordering of the item matters for the user?
                 let isSortable =
                     itemType.IsSubclassOf(typeof<Uri>)
-                    || typeof<IComparable>.IsAssignableFrom (itemType)
+                    || typeof<IComparable>.IsAssignableFrom(itemType)
 
                 let sort(xs: obj seq) =
                     xs
-                    |> Seq.sortBy (function
+                    |> Seq.sortBy(function
                         | :? Uri as uri -> uri.OriginalString :> IComparable
                         | :? IComparable as x -> x
                         | x -> failwithf "%A is not comparable, so it cannot be included into a list." x)
@@ -304,13 +300,15 @@ type Root(inferTypesFromStrings: bool) =
                     member __.Accepts ty =
                         ty = typeof<TimeSpan>
 
-                    member __.ReadYaml(parser, ty) =
+                    member __.ReadYaml(parser, ty, rootDeserializer) =
                         failwith "Not implemented"
 
-                    member __.WriteYaml(emitter: YamlDotNet.Core.IEmitter, value, ty) =
+                    member __.WriteYaml(emitter: YamlDotNet.Core.IEmitter, value, ty, serializer) =
                         match value with
                         | :? TimeSpan as ts ->
-                            let formattedValue = ts.ToString("G")
+                            let formattedValue =
+                                ts.ToString("G", System.Globalization.CultureInfo.InvariantCulture)
+
                             emitter.Emit(YamlDotNet.Core.Events.Scalar(TagName(), formattedValue))
                         | _ -> failwithf "Expected TimeSpan but received %A" value
                 }

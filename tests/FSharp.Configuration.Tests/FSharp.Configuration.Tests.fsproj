@@ -2,9 +2,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFrameworks>net8.0</TargetFrameworks>
-    <!-- If you want to test multiple, you need switch in build.fsx: -->
-    <!--<TargetFrameworks>net48;net8.0</TargetFrameworks>-->
+    <TargetFrameworks>net10.0</TargetFrameworks>
     <AssemblyName>FSharp.Configuration.Tests</AssemblyName>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
@@ -12,9 +10,14 @@
     <GenerateResourceUsePreserializedResources>true</GenerateResourceUsePreserializedResources>
     <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(TargetFramework)' == 'net461'">
-    <DefineConstants>NET461</DefineConstants>
-  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Remove="TypeIdentity.resx" />
+    <EmbeddedResource Update="zz_Lookup.resx">
+      <LogicalName>Lookup.resources</LogicalName>
+    </EmbeddedResource>
+    <None Include="TypeIdentity.resx" />
+    <Content Include="semi;colon.txt" />
+  </ItemGroup>
   <ItemGroup>
     <Compile Include="AppSettingsProvider.Tests.fs" />
     <Compile Include="ResXProvider.Tests.fs" />
@@ -37,6 +40,8 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\FSharp.Configuration.Runtime\FSharp.Configuration.Runtime.fsproj" />
+    <ProjectReference Include="..\Fixtures\TypeCollision.First\TypeCollision.First.csproj" />
+    <ProjectReference Include="..\Fixtures\TypeCollision.Second\TypeCollision.Second.csproj" />
   </ItemGroup>
   <Import Project="..\..\.paket\Paket.Restore.targets" />
 </Project>
