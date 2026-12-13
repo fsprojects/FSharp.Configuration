@@ -33,6 +33,9 @@ module Parser =
             | ValueParser.TimeSpan x -> TimeSpan x
             | ValueParser.Uri x -> Uri x
             | ValueParser.Guid x -> Guid x
+            | ".nan" -> Float Double.NaN
+            | ".inf" -> Float Double.PositiveInfinity
+            | "-.inf" -> Float Double.NegativeInfinity
             | x -> String x
 
         static member FromObj(inferTypesFromStrings: bool) : obj -> Scalar =
