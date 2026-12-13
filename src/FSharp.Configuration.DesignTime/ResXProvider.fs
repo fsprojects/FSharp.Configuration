@@ -8,10 +8,6 @@ open ProviderImplementation.ProvidedTypes
 open FSharp.Configuration.Helper
 
 let private readFile (context: Context) (filePath: FilePath) =
-    context.TargetAssemblies
-    |> Array.tryPick(fun asm -> asm.GetType("System.Drawing.Bitmap") |> Option.ofObj)
-    |> Option.iter(fun ty -> Assembly.LoadFrom ty.Assembly.Location |> ignore)
-
     XDocument.Load(filePath).Root.Elements(XName.Get "data")
     |> Seq.map(fun data ->
         let value =
@@ -25,11 +21,17 @@ let private readFile (context: Context) (filePath: FilePath) =
             |> Option.ofObj
             |> Option.map(fun attribute -> attribute.Value)
 
+        let mimeType =
+            data.Attribute(XName.Get "mimetype")
+            |> Option.ofObj
+            |> Option.map(fun attribute -> attribute.Value)
+
         let typeName =
-            match typeName with
-            | None -> typeof<string>.AssemblyQualifiedName
-            | Some name when name.StartsWith("System.Resources.ResXFileRef", StringComparison.Ordinal) -> value.Split(';').[1]
-            | Some name -> name
+            match typeName, mimeType with
+            | (None, Some _) -> typeof<obj>.AssemblyQualifiedName
+            | (None, None) -> typeof<string>.AssemblyQualifiedName
+            | (Some name, _) when name.StartsWith("System.Resources.ResXFileRef", StringComparison.Ordinal) -> value.Split(';').[1]
+            | (Some name, _) -> name
 
         let comment =
             data.Element(XName.Get "comment")
