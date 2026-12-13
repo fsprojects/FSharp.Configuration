@@ -120,7 +120,11 @@ let tests =
                     | :? AggregateException as a -> a.InnerExceptions |> Seq.exists isFileNotFound
                     | _ -> false
 
-                let ex = Expect.throwsC (fun () -> settings.Load missing) id
+                let load =
+                    System.Threading.Tasks.Task.Run(fun () -> Expect.throwsC (fun () -> settings.Load missing) id)
+
+                Expect.isTrue (load.Wait(TimeSpan.FromSeconds 15.)) "Load should terminate within 15 seconds"
+                let ex = load.Result
                 Expect.isTrue (isFileNotFound ex) (sprintf "expected FileNotFoundException but got %O" ex))
 
             testCase "Can loads full settings" (fun _ ->
