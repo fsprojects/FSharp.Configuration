@@ -17,27 +17,21 @@ licenseExpression
 licenseUrl
     https://licenses.nuget.org/Apache-2.0
 copyright
-    Copyright 2014-2025
+    Copyright 2014-2026
 tags
-    F# fsharp typeproviders FSharp.Configuration appsettings YAML F# ResX Ini config
+    F# fsharp typeproviders FSharp.Configuration appsettings YAML ResX Ini config
 summary
     The FSharp.Configuration project contains type providers for the configuration of .NET projects.
 description
     The FSharp.Configuration project contains type providers for the configuration of .NET projects.
-tags
-    F# fsharp typeproviders FSharp.Configuration
 files
-    bin/Release/netstandard2.0/*.dll ==> lib/netstandard2.0
     bin/Release/netstandard2.0/FSharp.Configuration.Runtime.* ==> lib/netstandard2.0
+    bin/Release/net10.0/FSharp.Configuration.Runtime.* ==> lib/net10.0
     bin/Release/typeproviders/fsharp41/netstandard2.0/*.dll ==> typeproviders/fsharp41/netstandard2.0
-    bin/Release/net8.0/*.dll ==> lib/net8.0
-    bin/Release/net8.0/FSharp.Configuration.Runtime.* ==> lib/net8.0
+    bin/Release/typeproviders/fsharp41/net10.0/*.dll ==> typeproviders/fsharp41/net10.0
 dependencies
-    framework: netstandard20
-        FSharp.Core >= LOCKEDVERSION
-    framework: net8.0
-        FSharp.Core >= LOCKEDVERSION
+    FSharp.Core >= LOCKEDVERSION
+    YamlDotNet >= LOCKEDVERSION
+    System.Configuration.ConfigurationManager >= LOCKEDVERSION
 references
     FSharp.Configuration.Runtime.dll
-    System.Configuration.ConfigurationManager.dll
-    YamlDotNet.dll

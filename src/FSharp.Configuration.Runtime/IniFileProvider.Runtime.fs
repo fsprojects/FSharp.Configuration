@@ -11,10 +11,11 @@ module Parser =
     type Setting = { Key: Key; Value: Value }
     type SectionName = string
 
-    type Section = {
-        Name: SectionName
-        Settings: Setting list
-    }
+    type Section =
+        {
+            Name: SectionName
+            Settings: Setting list
+        }
 
     type Stream = | Stream of int * string list
 
@@ -83,9 +84,10 @@ module Parser =
 
 let getValue (iniFilePath: string) (section: string) (key: string) =
     match Parser.parse iniFilePath with
-    | Choice1Of2 sections -> maybe {
-        let! section = sections |> List.tryFind(fun s -> s.Name = section)
-        let! setting = section.Settings |> List.tryFind(fun s -> s.Key = key)
-        return setting.Value
-      }
+    | Choice1Of2 sections ->
+        maybe {
+            let! section = sections |> List.tryFind(fun s -> s.Name = section)
+            let! setting = section.Settings |> List.tryFind(fun s -> s.Key = key)
+            return setting.Value
+        }
     | Choice2Of2 _ -> None

@@ -6,9 +6,6 @@ open System
 open System.Configuration
 open System.Collections.Generic
 open System.Globalization
-#if NET461
-open System.Web.Hosting
-#endif
 
 let mutable private exePath = Map.empty<string, string>
 
@@ -21,16 +18,7 @@ let getConfig file =
     if path.ContainsKey(file) && System.IO.File.Exists(path.[file]) then
         ConfigurationManager.OpenExeConfiguration path.[file]
     else
-#if NET461
-    if
-        HostingEnvironment.IsHosted
-    then
-        Web.Configuration.WebConfigurationManager.OpenWebConfiguration "~"
-    else
         ConfigurationManager.OpenExeConfiguration ConfigurationUserLevel.None
-#else
-        ConfigurationManager.OpenExeConfiguration ConfigurationUserLevel.None
-#endif
 
 let getConfigValue(file, key) =
     let conf = getConfig file

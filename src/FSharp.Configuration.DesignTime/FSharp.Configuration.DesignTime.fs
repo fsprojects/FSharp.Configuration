@@ -7,8 +7,8 @@ open System.Reflection
 
 [<TypeProvider>]
 type FSharpConfigurationProvider(cfg: TypeProviderConfig) as this =
-    inherit TypeProviderForNamespaces
-        (
+    inherit
+        TypeProviderForNamespaces(
             cfg,
             assemblyReplacementMap = [ ("FSharp.Configuration.DesignTime", "FSharp.Configuration.Runtime") ],
             addDefaultProbingLocation = true
@@ -24,9 +24,7 @@ type FSharpConfigurationProvider(cfg: TypeProviderConfig) as this =
         this.AddNamespace(
             rootNamespace,
             [
-#if NET461
                 ResXProvider.typedResources context
-#endif
                 AppSettingsTypeProvider.typedAppSettings context
                 YamlConfigTypeProvider.typedYamlConfig context
                 IniFileProvider.typedIniFile context

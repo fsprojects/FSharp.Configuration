@@ -30,20 +30,21 @@ module private TypesFactory =
             | Bool x -> Expr.Value x
             | Float x -> Expr.Value x
             | TimeSpan x ->
-                let parse = typeof<TimeSpan>.GetMethod ("Parse", [| typeof<string> |])
+                let parse = typeof<TimeSpan>.GetMethod("Parse", [| typeof<string> |])
                 Expr.Call(parse, [ Expr.Value(x.ToString()) ])
             | Uri x ->
                 let ctr = typeof<Uri>.GetConstructor [| typeof<string> |]
                 Expr.NewObject(ctr, [ Expr.Value x.OriginalString ])
             | Guid x ->
-                let parse = typeof<Guid>.GetMethod ("Parse", [| typeof<string> |])
+                let parse = typeof<Guid>.GetMethod("Parse", [| typeof<string> |])
                 Expr.Call(parse, [ Expr.Value(x.ToString()) ])
 
-    type T = {
-        MainType: Type option
-        Types: MemberInfo list
-        Init: Expr -> Expr
-    }
+    type T =
+        {
+            MainType: Type option
+            Types: MemberInfo list
+            Init: Expr -> Expr
+        }
 
     let private generateChangedEvent =
         let eventType = typeof<EventHandler>
@@ -110,12 +111,13 @@ module private TypesFactory =
     and transformList readOnly name generateField (children: Node list) =
         let elements =
             children
-            |> List.map (function
-                | Scalar x -> {
-                    MainType = Some x.UnderlyingType
-                    Types = []
-                    Init = fun _ -> x.ToExpr()
-                  }
+            |> List.map(function
+                | Scalar x ->
+                    {
+                        MainType = Some x.UnderlyingType
+                        Types = []
+                        Init = fun _ -> x.ToExpr()
+                    }
                 | Map m -> transformMap readOnly None m
                 | List l -> transformList readOnly (name + "_Items") false l)
 
@@ -173,7 +175,7 @@ module private TypesFactory =
             ProvidedTypeBuilder.MakeGenericType(typedefof<seq<_>>, [ elementType ])
 
         let listCtr =
-            let meth = typeof<Helper>.GetMethod ("CreateResizeArray")
+            let meth = typeof<Helper>.GetMethod("CreateResizeArray")
             ProvidedTypeBuilder.MakeGenericMethod(meth, [ elementType ])
 
         let childTypes = elements |> List.collect(fun x -> x.Types)
@@ -264,11 +266,12 @@ module private TypesFactory =
                 Types = [ mapTy :> MemberInfo; field :> MemberInfo; prop :> MemberInfo ]
                 Init = fun me -> Expr.FieldSetUnchecked(me, field, Expr.NewObject(ctr, []))
             }
-        | None -> {
-            MainType = None
-            Types = [ eventField :> MemberInfo; event :> MemberInfo ] @ childTypes
-            Init = childInits
-          }
+        | None ->
+            {
+                MainType = None
+                Types = [ eventField :> MemberInfo; event :> MemberInfo ] @ childTypes
+                Init = childInits
+            }
 
 
 let internal typedYamlConfig(context: Context) =
@@ -280,12 +283,13 @@ let internal typedYamlConfig(context: Context) =
         let yamlConfig =
             ProvidedTypeDefinition(asm, rootNamespace, "YamlConfig", Some baseTy, isErased = false)
 
-        let staticParams = [
-            ProvidedStaticParameter("FilePath", typeof<string>, "")
-            ProvidedStaticParameter("ReadOnly", typeof<bool>, false)
-            ProvidedStaticParameter("YamlText", typeof<string>, "")
-            ProvidedStaticParameter("InferTypesFromStrings", typeof<bool>, true)
-        ]
+        let staticParams =
+            [
+                ProvidedStaticParameter("FilePath", typeof<string>, "")
+                ProvidedStaticParameter("ReadOnly", typeof<bool>, false)
+                ProvidedStaticParameter("YamlText", typeof<string>, "")
+                ProvidedStaticParameter("InferTypesFromStrings", typeof<bool>, true)
+            ]
 
         yamlConfig.AddXmlDoc
             """<summary>Statically typed YAML config.</summary>

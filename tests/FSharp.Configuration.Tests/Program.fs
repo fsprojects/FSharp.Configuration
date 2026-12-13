@@ -2,4 +2,4 @@
 
 [<EntryPoint>]
 let main args =
-    runTestsInAssembly defaultConfig args
+    runTestsInAssemblyWithCLIArgs [] args

@@ -1,16 +1,12 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project>
-  <!-- See https://stackoverflow.com/questions/43921992/how-can-i-use-beforebuild-and-afterbuild-targets-with-visual-studio-2017 -->
   <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
   <PropertyGroup>
     <OutputType>Library</OutputType>
-    <TargetFrameworks>netstandard2.0;net8.0</TargetFrameworks>
+    <TargetFrameworks>netstandard2.0;net10.0</TargetFrameworks>
     <DisableImplicitFSharpCoreReference>true</DisableImplicitFSharpCoreReference>
     <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
     <DefineConstants>TP_RUNTIME</DefineConstants>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(TargetFramework)' == 'net461'">
-    <DefineConstants>NET461</DefineConstants>
   </PropertyGroup>
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
   <ItemGroup>
@@ -30,14 +26,8 @@
     <Compile Include="IniFileProvider.Runtime.fs" />
     <Compile Include="FSharp.Configuration.Runtime.fs" />
     <None Include="paket.references" />
+    <!-- Let MSBuild coordinate restore/build without referencing the design-time assembly from the runtime. -->
+    <ProjectReference Include="..\FSharp.Configuration.DesignTime\FSharp.Configuration.DesignTime.fsproj" ReferenceOutputAssembly="false" PrivateAssets="all" />
   </ItemGroup>
-  <ItemGroup>
-    <!-- Be explicit about the version of FSharp.Core since we mention it in the manual nuget package spec -->
-    <PackageReference Include="FSharp.Core" Version="8.0.301" />
-  </ItemGroup>
-  <Target Name="BeforeBuild">
-    <MSBuild Projects="..\FSharp.Configuration.DesignTime\FSharp.Configuration.DesignTime.fsproj" Targets="Restore" RemoveProperties="TargetFramework;TargetFrameworks;IsCrossTargetingBuild" Properties="TargetFramework=netstandard2.0" />
-    <MSBuild Projects="..\FSharp.Configuration.DesignTime\FSharp.Configuration.DesignTime.fsproj" Targets="Build" RemoveProperties="TargetFramework;TargetFrameworks;IsCrossTargetingBuild" Properties="Configuration=$(Configuration);TargetFramework=netstandard2.0" />
-  </Target>
   <Import Project="..\..\.paket\Paket.Restore.targets" />
 </Project>
