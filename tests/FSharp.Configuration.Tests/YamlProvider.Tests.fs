@@ -465,6 +465,30 @@ Numbers: 1,2,3,5,6,7,8,9,10
 """
      >
 
+type HexStringsAndGuids =
+    YamlConfig<
+        YamlText="""
+HexString: 77a66425d680d2925eb032ef6bcd1111
+HyphenatedGuid: 9d165087-9b74-4313-ab90-89be897d3d93
+"""
+     >
+
+[<Tests>]
+let guidInferenceTests =
+    testList
+        "Yaml Config Provider tests - guid inference"
+        [
+            testCase "32-digit hex string without hyphens is not inferred as a guid"
+            <| fun _ ->
+                let settings = HexStringsAndGuids()
+                Expect.equal (box settings.HexString) (box "77a66425d680d2925eb032ef6bcd1111") "value"
+
+            testCase "hyphenated guid is still inferred as a guid"
+            <| fun _ ->
+                let settings = HexStringsAndGuids()
+                Expect.equal settings.HyphenatedGuid (Guid.Parse "9d165087-9b74-4313-ab90-89be897d3d93") "value"
+        ]
+
 [<Tests>]
 let numericTests =
     testList
