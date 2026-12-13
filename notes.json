@@ -6,41 +6,59 @@
   },
   "issues": [
     {
-      "number": 138,
-      "state": "resolution_recommended",
+      "number": 167,
+      "state": "commented",
       "updated_at": "2026-12-13",
-      "note": "Draft PR opened for hyphenated-only Guid inference; commented on issue."
+      "note": "Explained one-item constructor initializer and connection to #66; not reproduced. Fix validation blocked by fixture access restrictions."
     }
   ],
   "fixes": [
     {
       "issue": 138,
-      "pr": null,
-      "branch": "repo-assist/fix-issue-138-guid-inference",
-      "status": "open",
+      "pr": 195,
+      "branch": "repo-assist/fix-issue-138-guid-inference-d61a365731928691",
+      "status": "merged",
       "updated_at": "2026-12-13",
-      "note": "Guid inference limited to D/B/P formats; regression test added. PR number pending."
+      "note": "PR #195 merged and issue closed."
     }
   ],
   "checks": [
     {
       "area": "code",
       "checked_at": "2026-12-13",
-      "result": "Guid parser root cause confirmed; hex fix verified (57 pass, regression test fails on old parser).",
-      "follow_up": "Reproduce #167/#66 list-of-maps bug."
-    }
-  ],
-  "completed_actions": [],
-  "priorities": [
-    {
-      "task": 2,
-      "item": "#167/#66 list of objects",
-      "note": "Reproduce; check design-time transformList first-element default."
+      "result": "Map list constructor emits one initializer based on first element; runtime Load separately initializes every map.",
+      "follow_up": "Implement and test per-item initialization for #66 and #167 when fixture access is permitted."
     },
     {
+      "area": "docs",
+      "checked_at": "2026-12-13",
+      "result": "Reviewed YAML tutorial and list construction; default values are documented as baked into constructors.",
+      "follow_up": null
+    }
+  ],
+  "completed_actions": [
+    {
+      "key": "review-pr:192",
+      "completed_at": "2026-12-13"
+    },
+    {
+      "key": "review-pr:182",
+      "completed_at": "2026-12-13"
+    },
+    {
+      "key": "review-pr:183",
+      "completed_at": "2026-12-13"
+    },
+    {
+      "key": "close-issue:148",
+      "completed_at": "2026-12-13"
+    }
+  ],
+  "priorities": [
+    {
       "task": 3,
-      "item": "#138 review",
-      "note": "Track draft PR; update fixes record with PR number once known."
+      "item": "#66/#167 map list defaults",
+      "note": "Implement and validate all initial values, nested lists and read-only mode; existing fixture access restricted in this run."
     }
   ]
 }
