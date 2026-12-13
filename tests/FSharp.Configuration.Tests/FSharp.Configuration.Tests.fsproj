@@ -2,18 +2,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFrameworks>net8.0</TargetFrameworks>
-    <!-- If you want to test multiple, you need switch in build.fsx: -->
-    <!--<TargetFrameworks>net48;net8.0</TargetFrameworks>-->
+    <TargetFrameworks>net10.0</TargetFrameworks>
     <AssemblyName>FSharp.Configuration.Tests</AssemblyName>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
     <DisableImplicitFSharpCoreReference>true</DisableImplicitFSharpCoreReference>
     <GenerateResourceUsePreserializedResources>true</GenerateResourceUsePreserializedResources>
     <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(TargetFramework)' == 'net461'">
-    <DefineConstants>NET461</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="AppSettingsProvider.Tests.fs" />

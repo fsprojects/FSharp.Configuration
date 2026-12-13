@@ -3,3 +3,4 @@ group Test
   Expecto
   System.Configuration.ConfigurationManager
   System.Resources.Extensions
+  System.Drawing.Common

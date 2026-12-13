@@ -203,10 +203,11 @@ let createNiceNameProvider() =
                 match s.TryGetChar i with
                 | Lower _ when not takeUpper -> consume from takeUpper (i + 1)
                 | Upper _ when takeUpper -> consume from takeUpper (i + 1)
-                | _ -> seq {
-                    yield struct (from, i)
-                    yield! restart i
-                  }
+                | _ ->
+                    seq {
+                        yield struct (from, i)
+                        yield! restart i
+                    }
 
             // Split string into segments and turn them to PascalCase
             let mutable name =
@@ -265,41 +266,44 @@ module File =
     let tryReadNonEmptyTextFile filePath =
         let maxAttempts = 5
 
-        let rec sleepAndRun attempt = task {
-            do! System.Threading.Tasks.Task.Delay 1000
-            return! loop(attempt - 1)
-        }
+        let rec sleepAndRun attempt =
+            task {
+                do! System.Threading.Tasks.Task.Delay 1000
+                return! loop(attempt - 1)
+            }
 
-        and loop attemptsLeft = task {
-            let attempt = maxAttempts - attemptsLeft + 1
+        and loop attemptsLeft =
+            task {
+                let attempt = maxAttempts - attemptsLeft + 1
 
-            match tryOpenFile filePath with
-            | Some file ->
-                try
-                    use reader = new StreamReader(file)
+                match tryOpenFile filePath with
+                | Some file ->
+                    try
+                        use reader = new StreamReader(file)
 
-                    match attemptsLeft, reader.ReadToEnd() with
-                    | 0, x -> return x
-                    | _, "" ->
-                        printfn "Attempt %d of %d: %s is empty. Sleep for 1 sec, then retry..." attempt maxAttempts filePath
+                        match attemptsLeft, reader.ReadToEnd() with
+                        | 0, x -> return x
+                        | _, "" ->
+                            printfn "Attempt %d of %d: %s is empty. Sleep for 1 sec, then retry..." attempt maxAttempts filePath
+                            return! sleepAndRun attemptsLeft
+                        | _, content -> return content
+                    finally
+                        file.Dispose()
+                | None ->
+                    if attemptsLeft = 0 then
+                        return raise(FileNotFoundException(sprintf "File, %s could not be opened after %d attempts." filePath maxAttempts))
+                    else
+                        printfn "Attempt %d of %d: cannot read %s. Sleep for 1 sec, then retry..." attempt maxAttempts filePath
                         return! sleepAndRun attemptsLeft
-                    | _, content -> return content
-                finally
-                    file.Dispose()
-            | None ->
-                if attemptsLeft = 0 then
-                    return raise(FileNotFoundException(sprintf "File, %s could not be opened after %d attempts." filePath maxAttempts))
-                else
-                    printfn "Attempt %d of %d: cannot read %s. Sleep for 1 sec, then retry..." attempt maxAttempts filePath
-                    return! sleepAndRun attemptsLeft
-        }
+            }
 
         loop maxAttempts
 
-    type private State = {
-        LastFileWriteTime: DateTime
-        Updated: DateTime
-    }
+    type private State =
+        {
+            LastFileWriteTime: DateTime
+            Updated: DateTime
+        }
 
     let watch changesOnly (filePath: string) onChanged =
         let getLastWrite() =
@@ -369,27 +373,29 @@ type Context(provider: TypeProviderForNamespaces, cfg: TypeProviderConfig) =
 
     let agent =
         MailboxProcessor.Start(fun inbox ->
-            let rec loop (files: Map<string, IDisposable>) (disposables: IDisposable list) = async {
-                let unwatch file =
-                    match files |> Map.tryFind file with
-                    | Some disposable ->
-                        disposable.Dispose()
-                        files |> Map.remove file
-                    | None -> files
+            let rec loop (files: Map<string, IDisposable>) (disposables: IDisposable list) =
+                async {
+                    let unwatch file =
+                        match files |> Map.tryFind file with
+                        | Some disposable ->
+                            disposable.Dispose()
+                            files |> Map.remove file
+                        | None -> files
 
-                let! msg = inbox.Receive()
+                    let! msg = inbox.Receive()
 
-                match msg with
-                | Watch file -> return! loop (unwatch file |> Map.add file (watchForChanges file)) disposables
-                | AddDisposable x -> return! loop files (x :: disposables)
-                | Cancel ->
-                    files |> Map.toSeq |> Seq.map snd |> Seq.iter dispose
-                    disposables |> List.iter dispose
-            }
+                    match msg with
+                    | Watch file -> return! loop (unwatch file |> Map.add file (watchForChanges file)) disposables
+                    | AddDisposable x -> return! loop files (x :: disposables)
+                    | Cancel ->
+                        files |> Map.toSeq |> Seq.map snd |> Seq.iter dispose
+                        disposables |> List.iter dispose
+                }
 
             loop Map.empty [])
 
     member __.ResolutionFolder = cfg.ResolutionFolder
+    member __.TargetAssemblies = provider.TargetContext.GetTargetAssemblies()
 
     member __.WatchFile(file: FilePath) =
         agent.Post(Watch file)

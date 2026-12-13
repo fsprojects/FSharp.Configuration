@@ -1,21 +1,19 @@
-#r @"paket:
-source https://api.nuget.org/v3/index.json
-framework net6.0
-nuget FSharp.Core
-nuget Fake.Core.Target
-nuget Fake.Core.Process
-nuget Fake.Core.ReleaseNotes 
-nuget Fake.IO.FileSystem
-nuget Fake.DotNet.Cli
-nuget Fake.DotNet.MSBuild
-nuget Fake.DotNet.AssemblyInfoFile
-nuget Fake.DotNet.Paket
-nuget Fake.DotNet.Testing.Expecto 
-nuget Fake.DotNet.FSFormatting 
-nuget Fake.Tools.Git
-nuget Fake.Api.GitHub //"
+#r "nuget: Fake.Core.Target"
+#r "nuget: Fake.Core.Process"
+#r "nuget: Fake.Core.ReleaseNotes"
+#r "nuget: Fake.IO.FileSystem"
+#r "nuget: Fake.DotNet.Cli"
+#r "nuget: Fake.DotNet.AssemblyInfoFile"
+#r "nuget: Fake.DotNet.Paket"
+#r "nuget: Fake.Tools.Git"
 
-#load "./.fake/build.fsx/intellisense.fsx"
+// Boilerplate - https://github.com/fsprojects/FAKE/issues/2719#issuecomment-1470687052
+System.Environment.GetCommandLineArgs()
+|> Array.skip 2 // skip fsi.exe; build.fsx
+|> Array.toList
+|> Fake.Core.Context.FakeExecutionContext.Create false __SOURCE_FILE__
+|> Fake.Core.Context.RuntimeContext.Fake
+|> Fake.Core.Context.setExecutionContext
 
 open Fake
 open Fake.Core.TargetOperators
@@ -55,33 +53,20 @@ let genFSAssemblyInfo(projectPath: string) =
     let basePath = "src/" + projectName
     let fileName = basePath + "/AssemblyInfo.fs"
 
-    AssemblyInfoFile.createFSharp fileName [
-        AssemblyInfo.Title(projectName)
-        AssemblyInfo.Product project
-        AssemblyInfo.Description summary
-        AssemblyInfo.Version release.AssemblyVersion
-        AssemblyInfo.FileVersion release.AssemblyVersion
-    ]
-
-let genCSAssemblyInfo(projectPath: string) =
-    let projectName = System.IO.Path.GetFileNameWithoutExtension(projectPath)
-    let basePath = "src/" + projectName + "/Properties"
-    let fileName = basePath + "/AssemblyInfo.cs"
-
-    AssemblyInfoFile.createCSharp fileName [
-        AssemblyInfo.Title(projectName)
-        AssemblyInfo.Product project
-        AssemblyInfo.Description summary
-        AssemblyInfo.Version release.AssemblyVersion
-        AssemblyInfo.FileVersion release.AssemblyVersion
-    ]
+    AssemblyInfoFile.createFSharp
+        fileName
+        [
+            AssemblyInfo.Title(projectName)
+            AssemblyInfo.Product project
+            AssemblyInfo.Description summary
+            AssemblyInfo.Version release.AssemblyVersion
+            AssemblyInfo.FileVersion release.AssemblyVersion
+        ]
 
 // Generate assembly info files with the right version & up-to-date information
 Target.create "AssemblyInfo" (fun _ ->
-    let fsProjs = !! "src/**/*.fsproj"
-    let csProjs = !! "src/**/*.csproj"
-    fsProjs |> Seq.iter genFSAssemblyInfo
-    csProjs |> Seq.iter genCSAssemblyInfo)
+    let fsProjs = !!"src/**/*.fsproj"
+    fsProjs |> Seq.iter genFSAssemblyInfo)
 
 // --------------------------------------------------------------------------------------
 // Clean build results & restore NuGet packages
@@ -108,8 +93,7 @@ Target.create "RunTests" (fun _ ->
             { r with
                 WorkingDirectory = "tests/FSharp.Configuration.Tests/"
             })
-        //"run --framework net48"
-        "run --framework net8.0"
+        "run --framework net10.0"
         "")
 
 Target.create "NuGet" (fun _ ->
@@ -121,11 +105,18 @@ Target.create "NuGet" (fun _ ->
             ReleaseNotes = String.toLines release.Notes
         }))
 
+Target.create "PublishNuget" (fun _ ->
+    Paket.push(fun p ->
+        { p with
+            ToolType = ToolType.CreateLocalTool()
+            WorkingDir = "bin"
+        }))
+
 // --------------------------------------------------------------------------------------
 // Fantomas code formatting and style checking
 
 let sourceFiles =
-    !! "**/*.fs" ++ "**/*.fsx"
+    !!"**/*.fs" ++ "**/*.fsx"
     -- "packages/**/*.*"
     -- "paket-files/**/*.*"
     -- ".fake/**/*.*"
@@ -181,7 +172,15 @@ Target.create "ReleaseDocs" (fun _ ->
 
     Git.Branches.push "temp/gh-pages")
 
-Target.create "Release" ignore
+Target.create "VerifyRelease" (fun _ ->
+    let workingTree = Git.CommandHelper.runSimpleGitCommand "" "status --porcelain"
+
+    if not(String.IsNullOrWhiteSpace workingTree) then
+        failwith "Release requires a clean working tree")
+
+Target.create "Release" (fun _ ->
+    Git.Branches.tag "" release.NugetVersion
+    Git.Branches.pushTag "" "origin" release.NugetVersion)
 
 Target.create "BuildPackage" ignore
 
@@ -197,8 +196,13 @@ Target.create "All" ignore
 ==> "RunTests"
 ==> "All"
 
-"All" ==> "NuGet" ==> "BuildPackage" ==> "Release"
+"All"
+==> "NuGet"
+==> "BuildPackage"
+==> "VerifyRelease"
+==> "PublishNuget"
+==> "Release"
 
-"GenerateDocs" ==> "ReleaseDocs" ==> "Release"
+"GenerateDocs" ==> "VerifyRelease" ==> "ReleaseDocs" ==> "Release"
 
 Target.runOrDefault "All"

@@ -1,31 +1,24 @@
 module FSharp.Configuration.ResX
 
-#if NET461
-
 open System
-open System.IO
 open System.Reflection
 open System.Resources
-open System.ComponentModel.Design
-open System.Collections
 open System.Collections.Concurrent
-open ProviderImplementation.ProvidedTypes
-open FSharp.Configuration.Helper
-
-let readFile(filePath: FilePath) : ResXDataNode list =
-    use reader = new ResXResourceReader(filePath, UseResXDataNodes = true)
-
-    reader
-    |> Seq.cast
-    |> Seq.map(fun (x: DictionaryEntry) -> x.Value :?> ResXDataNode)
-    |> Seq.toList
 
 let resourceManCache = ConcurrentDictionary<string * Assembly, ResourceManager>()
 
-let readValue resourceName assembly key =
+let readValue resourceName (assembly: Assembly) key =
+    let suffix = "." + resourceName + ".resources"
+
+    let resourceName =
+        assembly.GetManifestResourceNames()
+        |> Array.tryFind(fun name ->
+            name = resourceName + ".resources"
+            || name.EndsWith(suffix, StringComparison.Ordinal))
+        |> Option.map(fun name -> name.Substring(0, name.Length - ".resources".Length))
+        |> Option.defaultValue resourceName
+
     let resourceMan =
         resourceManCache.GetOrAdd((resourceName, assembly), (fun _ -> ResourceManager(resourceName, assembly)))
 
     downcast (resourceMan.GetObject key)
-
-#endif

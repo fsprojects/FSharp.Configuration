@@ -1,21 +1,21 @@
-version 8.1.0
+version 12.0.1
 source https://api.nuget.org/v3/index.json
 storage: none
 
-nuget YamlDotNet
-nuget FSharp.Core 8.0.301
-
-nuget System.Configuration.ConfigurationManager 8.0.1
+nuget FSharp.Core 8.0.403
+nuget YamlDotNet >= 18 < 19
+nuget System.Configuration.ConfigurationManager >= 10 < 11
+nuget ResXResourceReader.NetStandard >= 1.3 < 2
 nuget NETStandard.Library.NETFramework
 
 github fsprojects/FSharp.TypeProviders.SDK src/ProvidedTypes.fs
 github fsprojects/FSharp.TypeProviders.SDK src/ProvidedTypes.fsi
-github fsprojects/FSharp.TypeProviders.SDK tests/ProvidedTypesTesting.fs
 
 group Test
     source https://api.nuget.org/v3/index.json
 
-    nuget FSharp.Core redirects: force
-    nuget Expecto 9.0.4
-    nuget System.Configuration.ConfigurationManager 8.0.1 redirects: force
-    nuget System.Resources.Extensions
+    nuget FSharp.Core >= 8.0.403 < 11 redirects: force
+    nuget Expecto >= 11 < 12
+    nuget System.Configuration.ConfigurationManager >= 10 < 11 redirects: force
+    nuget System.Resources.Extensions >= 10 < 11
+    nuget System.Drawing.Common >= 10 < 11

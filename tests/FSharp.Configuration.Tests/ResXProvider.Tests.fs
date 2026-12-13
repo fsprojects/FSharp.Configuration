@@ -1,24 +1,27 @@
 module FSharp.Configuration.Tests.ResXTests
 
+open System
 open FSharp.Configuration
 open Expecto
-
-#if NET461
 
 type Resource1 = ResXProvider<"Resource1.resx">
 
 [<Tests>]
 let tests =
-    // https://github.com/Microsoft/msbuild/issues/2221
-    ptestList "ResX Provider tests" [
-        testCase "Can return a string from the resource file" (fun _ -> Expect.equal Resource1.Greetings "Hello World!" "value")
+    let imageTest = "Can return an image from the resource file"
 
-        testCase "Can return an image from the resource file" (fun _ ->
-            Expect.isNotNull Resource1.Flowers "Flowers"
-            Expect.equal typeof<System.Drawing.Bitmap> (Resource1.Flowers.GetType()) "value")
+    testList
+        "ResX Provider tests"
+        [
+            testCase "Can return a string from the resource file" (fun _ -> Expect.equal Resource1.Greetings "Hello World!" "value")
 
-        testCase "Can return an int from the resource file" (fun _ -> Expect.equal Resource1.Answer 42 "value")
-        testCase "Can return a text file from the resource file" (fun _ -> Expect.equal Resource1.TextFile "Text" "value")
-    ]
+            if OperatingSystem.IsWindows() then
+                testCase imageTest (fun _ ->
+                    Expect.isNotNull Resource1.Flowers "Flowers"
+                    Expect.equal typeof<System.Drawing.Bitmap> (Resource1.Flowers.GetType()) "value")
+            else
+                ptestCase imageTest ignore
 
-#endif
+            testCase "Can return an int from the resource file" (fun _ -> Expect.equal Resource1.Answer 42 "value")
+            testCase "Can return a text file from the resource file" (fun _ -> Expect.equal Resource1.TextFile "Text" "value")
+        ]
