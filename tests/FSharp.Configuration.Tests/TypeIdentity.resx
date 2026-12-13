@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <assembly alias="secondAlias" name="TypeCollision.Second, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null" />
+  <data name="Value" type="TypeCollision.ResourceValue, secondAlias">
+    <value>ignored by the compile-only type check</value>
+  </data>
+</root>

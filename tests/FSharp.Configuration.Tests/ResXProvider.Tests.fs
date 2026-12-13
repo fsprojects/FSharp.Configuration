@@ -5,11 +5,13 @@ open FSharp.Configuration
 open Expecto
 
 type Resource1 = ResXProvider<"Resource1.resx">
+type TypeIdentity = ResXProvider<"TypeIdentity.resx">
 
 [<Tests>]
 let tests =
     let imageTest = "Can return an image from the resource file"
     let assembly = System.Reflection.Assembly.GetExecutingAssembly()
+    let usesSecondAssemblyType: unit -> string = fun () -> TypeIdentity.Value.SecondOnly
 
     testList
         "ResX Provider tests"
@@ -29,4 +31,8 @@ let tests =
 
             testCase "Can return an int from the resource file" (fun _ -> Expect.equal Resource1.Answer 42 "value")
             testCase "Can return a text file from the resource file" (fun _ -> Expect.equal Resource1.TextFile "Text" "value")
+            testCase "Parses quoted ResXFileRef paths containing semicolons" (fun _ ->
+                Expect.equal Resource1.SemicolonTextFile "Semicolon path" "value")
+            testCase "Resolves type aliases against their declared assembly" (fun _ ->
+                Expect.isNotNull (box usesSecondAssemblyType) "the aliased type exposes SecondOnly")
         ]

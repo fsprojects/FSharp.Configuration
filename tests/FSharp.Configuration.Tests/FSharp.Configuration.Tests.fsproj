@@ -11,9 +11,12 @@
     <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Remove="TypeIdentity.resx" />
     <EmbeddedResource Update="zz_Lookup.resx">
       <LogicalName>Lookup.resources</LogicalName>
     </EmbeddedResource>
+    <None Include="TypeIdentity.resx" />
+    <Content Include="semi;colon.txt" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="AppSettingsProvider.Tests.fs" />
@@ -37,6 +40,8 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\FSharp.Configuration.Runtime\FSharp.Configuration.Runtime.fsproj" />
+    <ProjectReference Include="..\Fixtures\TypeCollision.First\TypeCollision.First.csproj" />
+    <ProjectReference Include="..\Fixtures\TypeCollision.Second\TypeCollision.Second.csproj" />
   </ItemGroup>
   <Import Project="..\..\.paket\Paket.Restore.targets" />
 </Project>
