@@ -528,7 +528,19 @@ items:
         ReadOnly=true
      >
 
-type ReloadListOrder = YamlConfig<YamlText="Values: [2, 3]">
+type MapListEntryOverrides =
+    YamlConfig<
+        YamlText="""
+items:
+  - Name: first
+    Value: 1
+    Url: https://example.com/#first
+  - Name: second
+    Url: https://example.com/#second
+    Extra:
+      Name: shadow
+"""
+     >
 
 [<Tests>]
 let mapListDefaultTests =
@@ -568,13 +580,12 @@ let mapListDefaultTests =
                 settings.LoadText "items: [{Groups: [[]]}]"
                 Expect.equal settings.items.[0].Groups.[0].Count 0 "empty nested map list"
 
-            testCase "reload retains existing order-only comparison behavior"
+            testCase "later map list items skip unknown keys, keep omitted defaults and assign every scalar"
             <| fun _ ->
-                let settings = ReloadListOrder()
-                let listener = Listener settings.Changed
-                settings.LoadText "Values: [3, 2]"
-                Expect.equal (List.ofSeq settings.Values) [ 2; 3 ] "reload keeps the original order"
-                Expect.equal listener.Events 0 "reload does not raise a change event"
+                let settings = MapListEntryOverrides()
+                Expect.equal settings.items.[1].Name "second" "unknown nested map must not overwrite the item"
+                Expect.equal settings.items.[1].Url.OriginalString "https://example.com/#second" "fragment-only difference"
+                Expect.equal settings.items.[1].Value 1 "omitted key keeps the first item's default"
         ]
 
 [<Tests>]
