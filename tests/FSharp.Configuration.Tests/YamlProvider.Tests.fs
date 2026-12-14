@@ -473,6 +473,126 @@ HyphenatedGuid: 9d165087-9b74-4313-ab90-89be897d3d93
 """
      >
 
+type MapListDefaults =
+    YamlConfig<
+        YamlText="""
+items:
+  - Name: first
+    Value: 1
+    Nested:
+      Label: nested-first
+      Values:
+        - 2
+        - 3
+    Groups:
+      - - Name: group-first
+          Values: [2, 3]
+  - Name: second
+    Value: 2
+    Nested:
+      Label: nested-second
+      Values:
+        - 3
+        - 2
+    Groups:
+      - - Name: group-second
+          Values: [3, 2]
+"""
+     >
+
+type ReadOnlyMapListDefaults =
+    YamlConfig<
+        YamlText="""
+items:
+  - Name: first
+    Value: 1
+    Nested:
+      Label: nested-first
+      Values:
+        - 2
+        - 3
+    Groups:
+      - - Name: group-first
+          Values: [2, 3]
+  - Name: second
+    Value: 2
+    Nested:
+      Label: nested-second
+      Values:
+        - 3
+        - 2
+    Groups:
+      - - Name: group-second
+          Values: [3, 2]
+""",
+        ReadOnly=true
+     >
+
+type MapListEntryOverrides =
+    YamlConfig<
+        YamlText="""
+items:
+  - Name: first
+    Value: 1
+    Url: https://example.com/#first
+    Nested:
+      Values: [2]
+  - Name: second
+    Url: https://example.com/#second
+    Nested:
+      Values: []
+    Extra:
+      Name: shadow
+"""
+     >
+
+[<Tests>]
+let mapListDefaultTests =
+    testList
+        "Yaml Config Provider tests - map list defaults"
+        [
+            testCase "default map lists initialize every item and its nested values"
+            <| fun _ ->
+                let settings = MapListDefaults()
+                Expect.equal settings.items.Count 2 "item count"
+                Expect.equal settings.items.[0].Name "first" "first item"
+                Expect.equal settings.items.[0].Value 1 "first item"
+                Expect.equal settings.items.[0].Nested.Label "nested-first" "first nested map"
+                Expect.equal (List.ofSeq settings.items.[0].Nested.Values) [ 2; 3 ] "first nested list"
+                Expect.equal settings.items.[0].Groups.[0].[0].Name "group-first" "first nested map list"
+                Expect.equal settings.items.[1].Name "second" "second item"
+                Expect.equal settings.items.[1].Value 2 "second item"
+                Expect.equal settings.items.[1].Nested.Label "nested-second" "second nested map"
+                Expect.equal (List.ofSeq settings.items.[1].Nested.Values) [ 3; 2 ] "second nested list"
+                Expect.equal settings.items.[1].Groups.[0].[0].Name "group-second" "second nested map list"
+                Expect.equal (List.ofSeq settings.items.[1].Groups.[0].[0].Values) [ 3; 2 ] "second deeply nested list"
+
+            testCase "read-only default map lists initialize every item"
+            <| fun _ ->
+                let settings = ReadOnlyMapListDefaults()
+                Expect.equal settings.items.Count 2 "item count"
+                Expect.equal settings.items.[0].Value 1 "first item"
+                Expect.equal settings.items.[0].Groups.[0].[0].Name "group-first" "first nested map list"
+                Expect.equal settings.items.[1].Name "second" "second item"
+                Expect.equal (List.ofSeq settings.items.[1].Nested.Values) [ 3; 2 ] "second nested list"
+                Expect.equal settings.items.[1].Groups.[0].[0].Name "group-second" "second nested map list"
+                Expect.equal (List.ofSeq settings.items.[1].Groups.[0].[0].Values) [ 3; 2 ] "second deeply nested list"
+
+            testCase "reload accepts empty nested map lists"
+            <| fun _ ->
+                let settings = MapListDefaults()
+                settings.LoadText "items: [{Groups: [[]]}]"
+                Expect.equal settings.items.[0].Groups.[0].Count 0 "empty nested map list"
+
+            testCase "later map list items skip unknown keys, keep omitted defaults and assign every scalar"
+            <| fun _ ->
+                let settings = MapListEntryOverrides()
+                Expect.equal settings.items.[1].Name "second" "unknown nested map must not overwrite the item"
+                Expect.equal settings.items.[1].Url.OriginalString "https://example.com/#second" "fragment-only difference"
+                Expect.equal settings.items.[1].Value 1 "omitted key keeps the first item's default"
+                Expect.equal settings.items.[1].Nested.Values.Count 0 "empty nested list uses the first item's inferred type"
+        ]
+
 [<Tests>]
 let guidInferenceTests =
     testList

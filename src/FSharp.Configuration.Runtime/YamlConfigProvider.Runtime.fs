@@ -111,6 +111,11 @@ module Parser =
             |> Seq.toList
 
         match types with
+        | [] when
+            targetType.IsGenericType
+            && targetType.GetGenericTypeDefinition() = typedefof<IList<_>>
+            ->
+            typedefof<ResizeArray<_>>.MakeGenericType(targetType.GetGenericArguments())
         | [] -> targetType
         | [ ty ] -> typedefof<ResizeArray<_>>.MakeGenericType ty
         | types -> failwithf "List cannot contain elements of heterohenius types (attempt to mix types: %A)." types

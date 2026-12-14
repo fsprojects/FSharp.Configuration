@@ -44,7 +44,23 @@ module private TypesFactory =
             MainType: Type option
             Types: MemberInfo list
             Init: Expr -> Expr
+            /// Applies another YAML sample of this key: sets members on `me`, or (list elements) evaluates to the element value.
+            Assign: Expr -> Node -> Expr
         }
+
+    let private sequential(exprs: Expr list) =
+        match exprs with
+        | [] -> Expr.Value(())
+        | _ -> exprs |> List.reduce(fun acc expr -> Expr.Sequential(acc, expr))
+
+    /// Keys missing from the inferred schema are skipped, like LoadText does.
+    let private assignMap (schema: (string * T) list) (me: Expr) (values: (string * Node) list) =
+        values
+        |> List.choose(fun (name, node) ->
+            schema
+            |> List.tryFind(fun (key, _) -> key = name)
+            |> Option.map(fun (_, t) -> t.Assign me node))
+        |> sequential
 
     let private generateChangedEvent =
         let eventType = typeof<EventHandler>
@@ -87,6 +103,7 @@ module private TypesFactory =
     and transformScalar readOnly name (node: Scalar) =
         let rawType = node.UnderlyingType
         let field = ProvidedField("_" + name, rawType)
+        field.SetFieldAttributes(FieldAttributes.Assembly)
 
         let prop =
             if readOnly then
@@ -100,12 +117,25 @@ module private TypesFactory =
                     setterCode = (fun [ me; v ] -> Expr.FieldSetUnchecked(me, field, v))
                 )
 
-        let initValue = node.ToExpr()
+        let valueExpr(value: Scalar) =
+            if value.UnderlyingType = rawType then
+                value.ToExpr()
+            elif rawType = typeof<string> then
+                Expr.Value(string value.BoxedValue)
+            else
+                match value with
+                | Int x when rawType = typeof<int64> -> Expr.Value(int64 x)
+                | _ -> failwithf "Cannot assign value of type %s to field of %s: %s." value.UnderlyingType.Name name rawType.Name
 
         {
             MainType = Some rawType
             Types = [ field :> MemberInfo; prop :> MemberInfo ]
-            Init = fun me -> Expr.FieldSetUnchecked(me, field, initValue)
+            Init = fun me -> Expr.FieldSetUnchecked(me, field, node.ToExpr())
+            Assign =
+                fun me node ->
+                    match node with
+                    | Scalar value -> Expr.FieldSetUnchecked(me, field, valueExpr value)
+                    | other -> failwithf "Cannot assign %A to %s." other name
         }
 
     and transformList readOnly name generateField (children: Node list) =
@@ -113,22 +143,31 @@ module private TypesFactory =
             children
             |> List.map(function
                 | Scalar x ->
-                    {
-                        MainType = Some x.UnderlyingType
-                        Types = []
-                        Init = fun _ -> x.ToExpr()
-                    }
-                | Map m -> transformMap readOnly None m
-                | List l -> transformList readOnly (name + "_Items") false l)
+                    Some
+                        {
+                            MainType = Some x.UnderlyingType
+                            Types = []
+                            Init = fun _ -> x.ToExpr()
+                            Assign =
+                                fun _ node ->
+                                    match node with
+                                    | Scalar value when value.UnderlyingType = x.UnderlyingType -> value.ToExpr()
+                                    | other -> failwithf "Cannot assign %A to %s." other name
+                        }
+                | Map _ -> None
+                | List l -> Some(transformList readOnly (name + "_Items") false l))
 
-        let elements, elementType =
+        let elements, elementType, assignElement =
             match
                 elements
-                |> Seq.groupBy(fun n -> n.MainType)
+                |> List.map(Option.bind(fun x -> x.MainType))
+                |> Seq.groupBy id
                 |> Seq.map fst
                 |> Seq.toList
             with
-            | [ Some ty ] -> elements, ty
+            | [ Some ty ] ->
+                let elements = elements |> List.choose id
+                elements, ty, (List.head elements).Assign
             | [ None ] ->
                 // Sequence of maps: https://github.com/fsprojects/FSharp.Configuration/issues/51
                 // TODOL Construct the type from all the elements (instead of only the first entry)
@@ -137,7 +176,7 @@ module private TypesFactory =
                     | Map m -> m
                     | _ -> failwith "expected a sequence of maps."
 
-                let childTypes, childInits = foldChildren readOnly headChildren
+                let childTypes, childInits, schema = foldChildren readOnly headChildren
                 let eventField, event = generateChangedEvent()
 
                 let mapTy =
@@ -155,14 +194,28 @@ module private TypesFactory =
                 mapTy.AddMember eventField
                 mapTy.AddMember event
 
-                [
-                    {
-                        MainType = Some(mapTy :> _)
-                        Types = [ mapTy :> MemberInfo ]
-                        Init = fun _ -> Expr.NewObject(ctr, [])
-                    }
-                ],
-                mapTy :> _
+                let assignItem _ node =
+                    match node with
+                    | Map m ->
+                        let item = Var("item", mapTy)
+                        Expr.Let(item, Expr.NewObject(ctr, []), Expr.Sequential(assignMap schema (Expr.Var item) m, Expr.Var item))
+                    | other -> failwithf "Cannot assign %A to %s." other name
+
+                let elements =
+                    children
+                    |> List.mapi(fun index child ->
+                        {
+                            MainType = Some(mapTy :> _)
+                            Types = if index = 0 then [ mapTy :> MemberInfo ] else []
+                            Init =
+                                if index = 0 then
+                                    (fun _ -> Expr.NewObject(ctr, []))
+                                else
+                                    (fun me -> assignItem me child)
+                            Assign = assignItem
+                        })
+
+                elements, mapTy :> _, assignItem
             | types ->
                 failwithf
                     "List cannot contain elements of heterogeneous types (attempt to mix types: %A)."
@@ -180,22 +233,23 @@ module private TypesFactory =
 
         let childTypes = elements |> List.collect(fun x -> x.Types)
 
+        let makeList ty (items: Expr list) =
+            Expr.Coerce(Expr.CallUnchecked(listCtr, [ Expr.Coerce(Expr.NewArray(elementType, items), ctrType) ]), ty)
+
         let initValue ty me =
-            Expr.Coerce(
-                Expr.CallUnchecked(
-                    listCtr,
-                    [
-                        Expr.Coerce(Expr.NewArray(elementType, elements |> List.map(fun x -> x.Init me)), ctrType)
-                    ]
-                ),
-                ty
-            )
+            makeList ty (elements |> List.map(fun x -> x.Init me))
+
+        let assignValue ty me node =
+            match node with
+            | List items -> makeList ty (items |> List.map(assignElement me))
+            | other -> failwithf "Cannot assign %A to %s." other name
 
         if generateField then
             let fieldType =
                 ProvidedTypeBuilder.MakeGenericType(typedefof<ResizeArray<_>>, [ elementType ])
 
             let field = ProvidedField("_" + name, fieldType)
+            field.SetFieldAttributes(FieldAttributes.Assembly)
 
             let prop =
                 if readOnly then
@@ -220,29 +274,33 @@ module private TypesFactory =
                 MainType = Some fieldType
                 Types = childTypes @ [ field :> MemberInfo; prop :> MemberInfo ]
                 Init = fun me -> Expr.FieldSetUnchecked(me, field, initValue fieldType me)
+                Assign = fun me node -> Expr.FieldSetUnchecked(me, field, assignValue fieldType me node)
             }
         else
             {
                 MainType = Some propType
                 Types = childTypes
                 Init = initValue propType
+                Assign = assignValue propType
             }
 
     and foldChildren readOnly (children: (string * Node) list) =
-        let childTypes, childInits =
+        let schema =
             children
-            |> List.map(fun (name, node) -> transform readOnly (Some name) node)
-            |> List.fold (fun (types, inits) t -> types @ t.Types, inits @ [ t.Init ]) ([], [])
+            |> List.map(fun (name, node) -> name, transform readOnly (Some name) node)
+
+        let childTypes = schema |> List.collect(fun (_, t) -> t.Types)
+        let childInits = schema |> List.map(fun (_, t) -> t.Init)
 
         let affinedChildInits me =
             childInits
             |> List.fold (fun acc expr -> expr me :: acc) []
             |> List.reduce(fun res expr -> Expr.Sequential(res, expr))
 
-        childTypes, affinedChildInits
+        childTypes, affinedChildInits, schema
 
     and transformMap readOnly name (children: (string * Node) list) =
-        let childTypes, childInits = foldChildren readOnly children
+        let childTypes, childInits, schema = foldChildren readOnly children
         let eventField, event = generateChangedEvent()
 
         match name with
@@ -257,6 +315,7 @@ module private TypesFactory =
             mapTy.AddMember event
 
             let field = ProvidedField("_" + name, mapTy)
+            field.SetFieldAttributes(FieldAttributes.Assembly)
 
             let prop =
                 ProvidedProperty(name, mapTy, isStatic = false, getterCode = (fun [ me ] -> Expr.FieldGetUnchecked(me, field)))
@@ -265,12 +324,22 @@ module private TypesFactory =
                 MainType = Some(mapTy :> _)
                 Types = [ mapTy :> MemberInfo; field :> MemberInfo; prop :> MemberInfo ]
                 Init = fun me -> Expr.FieldSetUnchecked(me, field, Expr.NewObject(ctr, []))
+                Assign =
+                    fun me node ->
+                        match node with
+                        | Map m -> assignMap schema (Expr.FieldGetUnchecked(me, field)) m
+                        | other -> failwithf "Cannot assign %A to %s." other name
             }
         | None ->
             {
                 MainType = None
                 Types = [ eventField :> MemberInfo; event :> MemberInfo ] @ childTypes
                 Init = childInits
+                Assign =
+                    fun me node ->
+                        match node with
+                        | Map m -> assignMap schema me m
+                        | other -> failwithf "Cannot assign %A to %s." other "root"
             }
 
 
