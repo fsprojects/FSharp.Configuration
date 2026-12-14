@@ -2,14 +2,38 @@
   "version": 1,
   "cursors": {
     "labelling_after": null,
-    "investigation_after": 175
+    "investigation_after": 119
   },
   "issues": [
     {
-      "number": 167,
+      "number": 76,
       "state": "commented",
       "updated_at": "2026-12-14",
-      "note": "PR #198 (merged) covers this shape; 4 map-list regression tests pass on master. Awaiting maintainer confirmation of the original repro before closing #66/#167."
+      "note": "Asked reporter to confirm on current package; SharpYaml removed in 2.0.0, so likely obsolete."
+    },
+    {
+      "number": 95,
+      "state": "awaiting_approval",
+      "updated_at": "2026-12-14",
+      "note": "Leading-zero ints inferred as int (Int32.TryParse). Breaking change; needs maintainer decision on InferTypes option."
+    },
+    {
+      "number": 119,
+      "state": "commented",
+      "updated_at": "2026-12-14",
+      "note": "Labelled needs investigation; asked reporter to confirm temp DLL still left behind. Path.GetTempFileName only in tests."
+    },
+    {
+      "number": 128,
+      "state": "awaiting_clarification",
+      "updated_at": "2026-12-14",
+      "note": "Labelled question. Maintainer already asked for a repro in 2017; no reply since."
+    },
+    {
+      "number": 167,
+      "state": "awaiting_approval",
+      "updated_at": "2026-12-14",
+      "note": "PR #198 (merged) covers this shape; awaiting maintainer confirmation before closing #66/#167."
     }
   ],
   "fixes": [
@@ -24,16 +48,16 @@
   ],
   "checks": [
     {
-      "area": "docs",
-      "checked_at": "2026-12-13",
-      "result": "Reviewed YAML tutorial and list construction; default values are documented as baked into constructors.",
+      "area": "code",
+      "checked_at": "2026-12-14",
+      "result": "Baseline on master: Build and RunTests Ok; 62 Expecto passed, 1 ignored, 0 failed. Needed DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 to run.",
       "follow_up": null
     },
     {
-      "area": "code",
+      "area": "docs",
       "checked_at": "2026-12-14",
-      "result": "Ran Fantomas check and full Expecto suite on master (62 passed); 4 map-list regression tests passed.",
-      "follow_up": "Confirm #66/#167 with maintainer and close if resolved."
+      "result": "AppSettings docs do not describe type inference; leading-zero behaviour undocumented.",
+      "follow_up": "Document inference rules if #95 is resolved."
     }
   ],
   "completed_actions": [
@@ -58,12 +82,17 @@
     {
       "task": 2,
       "item": "#66/#167 map list defaults",
-      "note": "Fixed by merged #198; confirm the original repro and close."
+      "note": "Fixed by merged #198; close after maintainer confirms."
     },
     {
       "task": 2,
-      "item": "#76 and #95",
-      "note": "Investigate 0.5.5 type initializer error (#76) and leading-zero integer inference (#95)."
+      "item": "#95 leading-zero inference",
+      "note": "Needs maintainer decision on breaking change; do not open PR without approval."
+    },
+    {
+      "task": 2,
+      "item": "#76, #119, #128 awaiting reporter reply",
+      "note": "Revisit after replies or in 14 days."
     }
   ]
 }
