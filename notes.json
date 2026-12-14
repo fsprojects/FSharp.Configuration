@@ -2,7 +2,7 @@
   "version": 1,
   "cursors": {
     "labelling_after": null,
-    "investigation_after": 167
+    "investigation_after": 175
   },
   "issues": [
     {
@@ -10,6 +10,12 @@
       "state": "commented",
       "updated_at": "2026-12-13",
       "note": "Explained one-item constructor initializer and connection to #66; not reproduced. Fix validation blocked by fixture access restrictions."
+    },
+    {
+      "number": 175,
+      "state": "commented",
+      "updated_at": "2026-12-14",
+      "note": "Explained ResX static properties and separate IStringLocalizer integration; awaiting feedback."
     }
   ],
   "fixes": [
@@ -24,16 +30,16 @@
   ],
   "checks": [
     {
-      "area": "code",
-      "checked_at": "2026-12-13",
-      "result": "Map list constructor emits one initializer based on first element; runtime Load separately initializes every map.",
-      "follow_up": "Implement and test per-item initialization for #66 and #167 when fixture access is permitted."
-    },
-    {
       "area": "docs",
       "checked_at": "2026-12-13",
       "result": "Reviewed YAML tutorial and list construction; default values are documented as baked into constructors.",
       "follow_up": null
+    },
+    {
+      "area": "code",
+      "checked_at": "2026-12-14",
+      "result": "Reviewed YAML map-list construction and ResX lookup; full test project includes credential-bearing fixtures, so validation was not run.",
+      "follow_up": "Preserve individual map defaults when #66 can be validated."
     }
   ],
   "completed_actions": [
