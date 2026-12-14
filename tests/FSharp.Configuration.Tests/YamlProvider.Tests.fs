@@ -473,6 +473,76 @@ HyphenatedGuid: 9d165087-9b74-4313-ab90-89be897d3d93
 """
      >
 
+type MapListDefaults =
+    YamlConfig<
+        YamlText="""
+items:
+  - Name: first
+    Value: 1
+    Nested:
+      Label: nested-first
+      Values:
+        - 2
+        - 3
+  - Name: second
+    Value: 2
+    Nested:
+      Label: nested-second
+      Values:
+        - 5
+        - 8
+"""
+     >
+
+type ReadOnlyMapListDefaults =
+    YamlConfig<
+        YamlText="""
+items:
+  - Name: first
+    Value: 1
+    Nested:
+      Label: nested-first
+      Values:
+        - 2
+        - 3
+  - Name: second
+    Value: 2
+    Nested:
+      Label: nested-second
+      Values:
+        - 5
+        - 8
+""",
+        ReadOnly=true
+     >
+
+[<Tests>]
+let mapListDefaultTests =
+    testList
+        "Yaml Config Provider tests - map list defaults"
+        [
+            testCase "default map lists initialize every item and its nested values"
+            <| fun _ ->
+                let settings = MapListDefaults()
+                Expect.equal settings.items.Count 2 "item count"
+                Expect.equal settings.items.[0].Name "first" "first item"
+                Expect.equal settings.items.[0].Value 1 "first item"
+                Expect.equal settings.items.[0].Nested.Label "nested-first" "first nested map"
+                Expect.equal (List.ofSeq settings.items.[0].Nested.Values) [ 2; 3 ] "first nested list"
+                Expect.equal settings.items.[1].Name "second" "second item"
+                Expect.equal settings.items.[1].Value 2 "second item"
+                Expect.equal settings.items.[1].Nested.Label "nested-second" "second nested map"
+                Expect.equal (List.ofSeq settings.items.[1].Nested.Values) [ 5; 8 ] "second nested list"
+
+            testCase "read-only default map lists initialize every item"
+            <| fun _ ->
+                let settings = ReadOnlyMapListDefaults()
+                Expect.equal settings.items.Count 2 "item count"
+                Expect.equal settings.items.[0].Value 1 "first item"
+                Expect.equal settings.items.[1].Name "second" "second item"
+                Expect.equal (List.ofSeq settings.items.[1].Nested.Values) [ 5; 8 ] "second nested list"
+        ]
+
 [<Tests>]
 let guidInferenceTests =
     testList

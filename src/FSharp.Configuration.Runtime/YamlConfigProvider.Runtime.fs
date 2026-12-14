@@ -9,10 +9,6 @@ open YamlDotNet.Core
 open YamlDotNet.Serialization
 open FSharp.Configuration
 
-type Helper() =
-    static member CreateResizeArray<'a>(data: 'a seq) : ResizeArray<'a> =
-        ResizeArray<'a>(data)
-
 module Parser =
     type Scalar =
         | Int of int
@@ -266,6 +262,13 @@ module Parser =
         |> Seq.distinct
         //|> fun x -> printfn "Updated. %d events to raise: %A" (Seq.length x) x; Seq.toList x
         |> Seq.iter(fun h -> h.Method.Invoke(h.Target, [| box target; EventArgs.Empty |]) |> ignore)
+
+type Helper() =
+    static member CreateResizeArray<'a>(data: 'a seq) : ResizeArray<'a> =
+        ResizeArray<'a>(data)
+
+    static member Update(target: obj, updater: Parser.Node) =
+        Parser.update target updater
 
 
 type Root(inferTypesFromStrings: bool) =

@@ -9,6 +9,7 @@ open System.IO
 open System.Collections.Generic
 
 open Microsoft.FSharp.Quotations
+open Microsoft.FSharp.Reflection
 
 open YamlDotNet.Serialization
 
@@ -19,6 +20,46 @@ open FSharp.Configuration.Yaml
 
 module private TypesFactory =
     open Parser
+
+    let private unionCase (unionType: Type) name =
+        FSharpType.GetUnionCases unionType
+        |> Array.find(fun case -> case.Name = name)
+
+    let private listExpr (elementType: Type) (items: Expr list) =
+        let listType = typedefof<list<_>>.MakeGenericType [| elementType |]
+        let empty = unionCase listType "Empty"
+        let cons = unionCase listType "Cons"
+
+        List.foldBack (fun item rest -> Expr.NewUnionCase(cons, [ item; rest ])) items (Expr.NewUnionCase(empty, []))
+
+    let rec private nodeExpr(node: Node) =
+        let scalarExpr(scalar: Scalar) =
+            match scalar with
+            | Int value -> Expr.NewUnionCase(unionCase typeof<Scalar> "Int", [ Expr.Value value ])
+            | Int64 value -> Expr.NewUnionCase(unionCase typeof<Scalar> "Int64", [ Expr.Value value ])
+            | String value -> Expr.NewUnionCase(unionCase typeof<Scalar> "String", [ Expr.Value value ])
+            | Bool value -> Expr.NewUnionCase(unionCase typeof<Scalar> "Bool", [ Expr.Value value ])
+            | Float value -> Expr.NewUnionCase(unionCase typeof<Scalar> "Float", [ Expr.Value value ])
+            | TimeSpan value ->
+                let ctor = typeof<TimeSpan>.GetConstructor [| typeof<int64> |]
+                Expr.NewUnionCase(unionCase typeof<Scalar> "TimeSpan", [ Expr.NewObject(ctor, [ Expr.Value value.Ticks ]) ])
+            | Uri value ->
+                let ctor = typeof<Uri>.GetConstructor [| typeof<string> |]
+                Expr.NewUnionCase(unionCase typeof<Scalar> "Uri", [ Expr.NewObject(ctor, [ Expr.Value value.OriginalString ]) ])
+            | Guid value ->
+                let ctor = typeof<Guid>.GetConstructor [| typeof<string> |]
+                Expr.NewUnionCase(unionCase typeof<Scalar> "Guid", [ Expr.NewObject(ctor, [ Expr.Value(value.ToString("D")) ]) ])
+
+        match node with
+        | Scalar scalar -> Expr.NewUnionCase(unionCase typeof<Node> "Scalar", [ scalarExpr scalar ])
+        | List items -> Expr.NewUnionCase(unionCase typeof<Node> "List", [ listExpr typeof<Node> (items |> List.map nodeExpr) ])
+        | Map items ->
+            let itemExprs =
+                items
+                |> List.map(fun (name, value) -> Expr.NewTuple [ Expr.Value name; nodeExpr value ])
+
+            let entryType = typeof<string * Node>
+            Expr.NewUnionCase(unionCase typeof<Node> "Map", [ listExpr entryType itemExprs ])
 
     type Scalar with
 
@@ -155,14 +196,25 @@ module private TypesFactory =
                 mapTy.AddMember eventField
                 mapTy.AddMember event
 
-                [
-                    {
-                        MainType = Some(mapTy :> _)
-                        Types = [ mapTy :> MemberInfo ]
-                        Init = fun _ -> Expr.NewObject(ctr, [])
-                    }
-                ],
-                mapTy :> _
+                let updateMethod = typeof<Helper>.GetMethod("Update")
+
+                let elements =
+                    children
+                    |> List.mapi(fun index child ->
+                        {
+                            MainType = Some(mapTy :> _)
+                            Types = if index = 0 then [ mapTy :> MemberInfo ] else []
+                            Init =
+                                fun _ ->
+                                    let item = Var("item", mapTy)
+
+                                    let update =
+                                        Expr.Call(updateMethod, [ Expr.Coerce(Expr.Var item, typeof<obj>); nodeExpr child ])
+
+                                    Expr.Let(item, Expr.NewObject(ctr, []), Expr.Sequential(update, Expr.Var item))
+                        })
+
+                elements, mapTy :> _
             | types ->
                 failwithf
                     "List cannot contain elements of heterogeneous types (attempt to mix types: %A)."
