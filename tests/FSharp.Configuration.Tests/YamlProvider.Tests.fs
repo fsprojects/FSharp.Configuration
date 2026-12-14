@@ -484,13 +484,19 @@ items:
       Values:
         - 2
         - 3
+    Groups:
+      - - Name: group-first
+          Values: [2, 3]
   - Name: second
     Value: 2
     Nested:
       Label: nested-second
       Values:
-        - 5
-        - 8
+        - 3
+        - 2
+    Groups:
+      - - Name: group-second
+          Values: [3, 2]
 """
      >
 
@@ -505,16 +511,24 @@ items:
       Values:
         - 2
         - 3
+    Groups:
+      - - Name: group-first
+          Values: [2, 3]
   - Name: second
     Value: 2
     Nested:
       Label: nested-second
       Values:
-        - 5
-        - 8
+        - 3
+        - 2
+    Groups:
+      - - Name: group-second
+          Values: [3, 2]
 """,
         ReadOnly=true
      >
+
+type ReloadListOrder = YamlConfig<YamlText="Values: [2, 3]">
 
 [<Tests>]
 let mapListDefaultTests =
@@ -529,18 +543,38 @@ let mapListDefaultTests =
                 Expect.equal settings.items.[0].Value 1 "first item"
                 Expect.equal settings.items.[0].Nested.Label "nested-first" "first nested map"
                 Expect.equal (List.ofSeq settings.items.[0].Nested.Values) [ 2; 3 ] "first nested list"
+                Expect.equal settings.items.[0].Groups.[0].[0].Name "group-first" "first nested map list"
                 Expect.equal settings.items.[1].Name "second" "second item"
                 Expect.equal settings.items.[1].Value 2 "second item"
                 Expect.equal settings.items.[1].Nested.Label "nested-second" "second nested map"
-                Expect.equal (List.ofSeq settings.items.[1].Nested.Values) [ 5; 8 ] "second nested list"
+                Expect.equal (List.ofSeq settings.items.[1].Nested.Values) [ 3; 2 ] "second nested list"
+                Expect.equal settings.items.[1].Groups.[0].[0].Name "group-second" "second nested map list"
+                Expect.equal (List.ofSeq settings.items.[1].Groups.[0].[0].Values) [ 3; 2 ] "second deeply nested list"
 
             testCase "read-only default map lists initialize every item"
             <| fun _ ->
                 let settings = ReadOnlyMapListDefaults()
                 Expect.equal settings.items.Count 2 "item count"
                 Expect.equal settings.items.[0].Value 1 "first item"
+                Expect.equal settings.items.[0].Groups.[0].[0].Name "group-first" "first nested map list"
                 Expect.equal settings.items.[1].Name "second" "second item"
-                Expect.equal (List.ofSeq settings.items.[1].Nested.Values) [ 5; 8 ] "second nested list"
+                Expect.equal (List.ofSeq settings.items.[1].Nested.Values) [ 3; 2 ] "second nested list"
+                Expect.equal settings.items.[1].Groups.[0].[0].Name "group-second" "second nested map list"
+                Expect.equal (List.ofSeq settings.items.[1].Groups.[0].[0].Values) [ 3; 2 ] "second deeply nested list"
+
+            testCase "reload accepts empty nested map lists"
+            <| fun _ ->
+                let settings = MapListDefaults()
+                settings.LoadText "items: [{Groups: [[]]}]"
+                Expect.equal settings.items.[0].Groups.[0].Count 0 "empty nested map list"
+
+            testCase "reload retains existing order-only comparison behavior"
+            <| fun _ ->
+                let settings = ReloadListOrder()
+                let listener = Listener settings.Changed
+                settings.LoadText "Values: [3, 2]"
+                Expect.equal (List.ofSeq settings.Values) [ 2; 3 ] "reload keeps the original order"
+                Expect.equal listener.Events 0 "reload does not raise a change event"
         ]
 
 [<Tests>]

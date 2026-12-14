@@ -107,11 +107,16 @@ module Parser =
             |> Seq.toList
 
         match types with
+        | [] when
+            targetType.IsGenericType
+            && targetType.GetGenericTypeDefinition() = typedefof<IList<_>>
+            ->
+            typedefof<ResizeArray<_>>.MakeGenericType(targetType.GetGenericArguments())
         | [] -> targetType
         | [ ty ] -> typedefof<ResizeArray<_>>.MakeGenericType ty
         | types -> failwithf "List cannot contain elements of heterohenius types (attempt to mix types: %A)." types
 
-    let update (target: 'a) (updater: Node) =
+    let private updateCore initializing (target: 'a) (updater: Node) =
         let tryGetField x name =
             x.GetType().GetField(name, BindingFlags.Instance ||| BindingFlags.NonPublic)
             |> Option.ofNull
@@ -216,13 +221,13 @@ module Parser =
                 let updaters = makeListItemUpdaters itemType updaters
 
                 let oldValues, newValues =
-                    if isSortable then
+                    if isSortable && not initializing then
                         sort values, sort updaters
                     else
                         Seq.toList values, updaters
 
                 return!
-                    if not isSortable || oldValues <> newValues then
+                    if initializing || not isSortable || oldValues <> newValues then
                         let list = makeListInstance fieldType itemType updaters
                         field.SetValue(target, list)
                         Some(getChangedDelegate target)
@@ -263,12 +268,21 @@ module Parser =
         //|> fun x -> printfn "Updated. %d events to raise: %A" (Seq.length x) x; Seq.toList x
         |> Seq.iter(fun h -> h.Method.Invoke(h.Target, [| box target; EventArgs.Empty |]) |> ignore)
 
+    let update target updater =
+        updateCore false target updater
+
+    let initialize target updater =
+        updateCore true target updater
+
 type Helper() =
     static member CreateResizeArray<'a>(data: 'a seq) : ResizeArray<'a> =
         ResizeArray<'a>(data)
 
     static member Update(target: obj, updater: Parser.Node) =
         Parser.update target updater
+
+    static member Initialize(target: obj, updater: Parser.Node) =
+        Parser.initialize target updater
 
 
 type Root(inferTypesFromStrings: bool) =

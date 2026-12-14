@@ -196,7 +196,7 @@ module private TypesFactory =
                 mapTy.AddMember eventField
                 mapTy.AddMember event
 
-                let updateMethod = typeof<Helper>.GetMethod("Update")
+                let initializeMethod = typeof<Helper>.GetMethod("Initialize")
 
                 let elements =
                     children
@@ -208,10 +208,10 @@ module private TypesFactory =
                                 fun _ ->
                                     let item = Var("item", mapTy)
 
-                                    let update =
-                                        Expr.Call(updateMethod, [ Expr.Coerce(Expr.Var item, typeof<obj>); nodeExpr child ])
+                                    let initialize =
+                                        Expr.Call(initializeMethod, [ Expr.Coerce(Expr.Var item, typeof<obj>); nodeExpr child ])
 
-                                    Expr.Let(item, Expr.NewObject(ctr, []), Expr.Sequential(update, Expr.Var item))
+                                    Expr.Let(item, Expr.NewObject(ctr, []), Expr.Sequential(initialize, Expr.Var item))
                         })
 
                 elements, mapTy :> _
