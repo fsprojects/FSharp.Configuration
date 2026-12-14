@@ -8,24 +8,18 @@
     {
       "number": 167,
       "state": "commented",
-      "updated_at": "2026-12-13",
-      "note": "Explained one-item constructor initializer and connection to #66; not reproduced. Fix validation blocked by fixture access restrictions."
-    },
-    {
-      "number": 175,
-      "state": "commented",
       "updated_at": "2026-12-14",
-      "note": "Explained ResX static properties and separate IStringLocalizer integration; awaiting feedback."
+      "note": "PR #198 (merged) covers this shape; 4 map-list regression tests pass on master. Awaiting maintainer confirmation of the original repro before closing #66/#167."
     }
   ],
   "fixes": [
     {
-      "issue": 138,
-      "pr": 195,
-      "branch": "repo-assist/fix-issue-138-guid-inference-d61a365731928691",
+      "issue": 167,
+      "pr": 198,
+      "branch": "copilot/aw-fix-incomplete-result",
       "status": "merged",
-      "updated_at": "2026-12-13",
-      "note": "PR #195 merged and issue closed."
+      "updated_at": "2026-12-14",
+      "note": "Initializes every YAML map-list default entry, including nested maps and lists. Also relevant to #66."
     }
   ],
   "checks": [
@@ -38,8 +32,8 @@
     {
       "area": "code",
       "checked_at": "2026-12-14",
-      "result": "Reviewed YAML map-list construction and ResX lookup; full test project includes credential-bearing fixtures, so validation was not run.",
-      "follow_up": "Preserve individual map defaults when #66 can be validated."
+      "result": "Ran Fantomas check and full Expecto suite on master (62 passed); 4 map-list regression tests passed.",
+      "follow_up": "Confirm #66/#167 with maintainer and close if resolved."
     }
   ],
   "completed_actions": [
@@ -62,9 +56,14 @@
   ],
   "priorities": [
     {
-      "task": 3,
+      "task": 2,
       "item": "#66/#167 map list defaults",
-      "note": "Implement and validate all initial values, nested lists and read-only mode; existing fixture access restricted in this run."
+      "note": "Fixed by merged #198; confirm the original repro and close."
+    },
+    {
+      "task": 2,
+      "item": "#76 and #95",
+      "note": "Investigate 0.5.5 type initializer error (#76) and leading-zero integer inference (#95)."
     }
   ]
 }
