@@ -535,8 +535,12 @@ items:
   - Name: first
     Value: 1
     Url: https://example.com/#first
+    Nested:
+      Values: [2]
   - Name: second
     Url: https://example.com/#second
+    Nested:
+      Values: []
     Extra:
       Name: shadow
 """
@@ -586,6 +590,7 @@ let mapListDefaultTests =
                 Expect.equal settings.items.[1].Name "second" "unknown nested map must not overwrite the item"
                 Expect.equal settings.items.[1].Url.OriginalString "https://example.com/#second" "fragment-only difference"
                 Expect.equal settings.items.[1].Value 1 "omitted key keeps the first item's default"
+                Expect.equal settings.items.[1].Nested.Values.Count 0 "empty nested list uses the first item's inferred type"
         ]
 
 [<Tests>]

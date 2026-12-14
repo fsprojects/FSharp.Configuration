@@ -143,27 +143,31 @@ module private TypesFactory =
             children
             |> List.map(function
                 | Scalar x ->
-                    {
-                        MainType = Some x.UnderlyingType
-                        Types = []
-                        Init = fun _ -> x.ToExpr()
-                        Assign =
-                            fun _ node ->
-                                match node with
-                                | Scalar value when value.UnderlyingType = x.UnderlyingType -> value.ToExpr()
-                                | other -> failwithf "Cannot assign %A to %s." other name
-                    }
-                | Map m -> transformMap readOnly None m
-                | List l -> transformList readOnly (name + "_Items") false l)
+                    Some
+                        {
+                            MainType = Some x.UnderlyingType
+                            Types = []
+                            Init = fun _ -> x.ToExpr()
+                            Assign =
+                                fun _ node ->
+                                    match node with
+                                    | Scalar value when value.UnderlyingType = x.UnderlyingType -> value.ToExpr()
+                                    | other -> failwithf "Cannot assign %A to %s." other name
+                        }
+                | Map _ -> None
+                | List l -> Some(transformList readOnly (name + "_Items") false l))
 
         let elements, elementType, assignElement =
             match
                 elements
-                |> Seq.groupBy(fun n -> n.MainType)
+                |> List.map(Option.bind(fun x -> x.MainType))
+                |> Seq.groupBy id
                 |> Seq.map fst
                 |> Seq.toList
             with
-            | [ Some ty ] -> elements, ty, (List.head elements).Assign
+            | [ Some ty ] ->
+                let elements = elements |> List.choose id
+                elements, ty, (List.head elements).Assign
             | [ None ] ->
                 // Sequence of maps: https://github.com/fsprojects/FSharp.Configuration/issues/51
                 // TODOL Construct the type from all the elements (instead of only the first entry)
