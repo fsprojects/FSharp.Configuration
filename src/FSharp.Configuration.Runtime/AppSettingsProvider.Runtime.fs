@@ -16,7 +16,13 @@ let getConfig file =
     let path = exePath
 
     if path.ContainsKey(file) && System.IO.File.Exists(path.[file]) then
-        ConfigurationManager.OpenExeConfiguration path.[file]
+        let selected = path.[file]
+
+        // OpenExeConfiguration appends ".config" to its argument, so a .config file must be mapped directly.
+        if System.IO.Path.GetExtension(selected).Equals(".config", StringComparison.OrdinalIgnoreCase) then
+            ConfigurationManager.OpenMappedExeConfiguration(ExeConfigurationFileMap(ExeConfigFilename = selected), ConfigurationUserLevel.None)
+        else
+            ConfigurationManager.OpenExeConfiguration selected
     else
         ConfigurationManager.OpenExeConfiguration ConfigurationUserLevel.None
 

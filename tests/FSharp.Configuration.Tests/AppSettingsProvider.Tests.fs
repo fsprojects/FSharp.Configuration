@@ -30,6 +30,29 @@ let tests =
                 Expect.notEqual Settings.ConnectionStrings.Test1 Settings.ConnectionStrings.Test2 "value")
         ]
 
+[<Tests>]
+let selectConfigFileTests =
+    testList
+        "SelectExecutableFile with a .config path"
+        [
+            testCase "Reads settings from the selected .config file without appending .config" (fun _ ->
+                let dir = IO.Path.Combine(IO.Path.GetTempPath(), IO.Path.GetRandomFileName())
+                IO.Directory.CreateDirectory dir |> ignore
+                let configPath = IO.Path.Combine(dir, "web.config")
+
+                try
+                    IO.File.WriteAllText(
+                        configPath,
+                        "<configuration><appSettings><add key=\"SelectedKey\" value=\"from-web-config\" /></appSettings></configuration>"
+                    )
+
+                    FSharp.Configuration.AppSettings.setExeFilePath "selected-config-test" configPath
+
+                    Expect.equal (FSharp.Configuration.AppSettings.getConfigValue("selected-config-test", "SelectedKey")) "from-web-config" "value"
+                finally
+                    IO.Directory.Delete(dir, true))
+        ]
+
 // [<Literal>]
 // let fakeConfig = __SOURCE_DIRECTORY__ + @"/../../packages/build/FAKE/tools/FAKE.Deploy.exe.config"
 // type FakeSettings = AppSettings<fakeConfig>
