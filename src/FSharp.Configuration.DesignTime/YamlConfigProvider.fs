@@ -168,6 +168,14 @@ module private TypesFactory =
             | [ Some ty ] ->
                 let elements = elements |> List.choose id
                 elements, ty, (List.head elements).Assign
+            | [] ->
+                // An empty sample has no element type to infer, so fall back to obj (see https://github.com/fsprojects/FSharp.Configuration/issues/121).
+                let assignElement _ node =
+                    match node with
+                    | Scalar value -> Expr.Coerce(value.ToExpr(), typeof<obj>)
+                    | other -> failwithf "Cannot assign %A to %s." other name
+
+                [], typeof<obj>, assignElement
             | [ None ] ->
                 // Sequence of maps: https://github.com/fsprojects/FSharp.Configuration/issues/51
                 // TODOL Construct the type from all the elements (instead of only the first entry)

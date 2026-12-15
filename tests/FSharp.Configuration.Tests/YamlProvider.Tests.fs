@@ -458,6 +458,26 @@ Items:
 """
      >
 
+type EmptyNestedList =
+    YamlConfig<
+        YamlText="""
+endpoints:
+  - name: first
+    api_key: []
+"""
+     >
+
+type EmptyNestedListWithValues =
+    YamlConfig<
+        YamlText="""
+endpoints:
+  - name: first
+    api_key: []
+  - name: second
+    api_key: [1, two]
+"""
+     >
+
 type CommaSeparatedNumbers =
     YamlConfig<
         YamlText="""
@@ -625,6 +645,48 @@ let numericTests =
                 Expect.equal sut.``1`` 10 "value"
                 Expect.equal sut.``2`` 20 "value"
                 Expect.equal sut.``3a`` "foo" "value")
+
+            testCase "Empty nested list in a list of maps does not fail the type provider" (fun _ ->
+                let sut = EmptyNestedList()
+                Expect.equal sut.endpoints.Count 1 "endpoint count"
+                Expect.equal sut.endpoints.[0].name "first" "endpoint name"
+                Expect.equal sut.endpoints.[0].api_key.Count 0 "empty api_key list"
+
+                sut.LoadText
+                    """
+endpoints:
+  - name: first
+    api_key: [1, 2]
+"""
+
+                Expect.equal sut.endpoints.[0].api_key.Count 2 "reloaded api_key list")
+
+            testCase "Design-time assignment boxes values for an empty nested list schema" (fun _ ->
+                let sut = EmptyNestedListWithValues()
+                let apiKeys = sut.endpoints.[1].api_key
+
+                Expect.equal apiKeys.Count 2 "second endpoint api_key count"
+                Expect.equal apiKeys.[0] (box 1) "boxed integer value"
+                Expect.equal (apiKeys.[0].GetType()) typeof<int> "boxed integer type"
+                Expect.equal apiKeys.[1] (box "two") "boxed string value"
+                Expect.equal (apiKeys.[1].GetType()) typeof<string> "boxed string type")
+
+            testCase "Reloading an empty object list with a map is rejected" (fun _ ->
+                let sut = EmptyNestedList()
+
+                let mixedMap =
+                    """endpoints:
+  - name: first
+    api_key: [1, {scope: read}]"""
+
+                let mapOnly =
+                    """endpoints:
+  - name: first
+    api_key: [{scope: read}]"""
+
+                Expect.throwsC (fun () -> sut.LoadText mixedMap) ignore
+
+                Expect.throwsC (fun () -> sut.LoadText mapOnly) ignore)
 
             testCase "Mixed types are read as strings" (fun _ ->
                 let mt = MixedTypes()

@@ -110,6 +110,12 @@ module Parser =
             |> Seq.map fst
             |> Seq.toList
 
+        let isObjectList =
+            targetType.IsGenericType
+            && (targetType.GetGenericTypeDefinition() = typedefof<ResizeArray<_>>
+                || targetType.GetGenericTypeDefinition() = typedefof<IList<_>>)
+            && targetType.GetGenericArguments().[0] = typeof<obj>
+
         match types with
         | [] when
             targetType.IsGenericType
@@ -117,6 +123,8 @@ module Parser =
             ->
             typedefof<ResizeArray<_>>.MakeGenericType(targetType.GetGenericArguments())
         | [] -> targetType
+        // Design-time infers `obj` items for an empty sample, so later non-empty values are stored as boxed scalars.
+        | _ when isObjectList -> typedefof<ResizeArray<_>>.MakeGenericType typeof<obj>
         | [ ty ] -> typedefof<ResizeArray<_>>.MakeGenericType ty
         | types -> failwithf "List cannot contain elements of heterohenius types (attempt to mix types: %A)." types
 
@@ -169,6 +177,12 @@ module Parser =
             |> Option.toList
 
         and makeListItemUpdaters (itemType: Type) (itemNodes: Node list) =
+            if itemType = typeof<obj> then
+                itemNodes
+                |> List.iter(function
+                    | Scalar _ -> ()
+                    | _ -> failwith "Only scalar values can be assigned to object lists.")
+
             itemNodes
             |> List.choose(function
                 | Scalar x -> Some x.BoxedValue
