@@ -458,6 +458,15 @@ Items:
 """
      >
 
+type EmptyNestedList =
+    YamlConfig<
+        YamlText="""
+endpoints:
+  - name: first
+    api_key: []
+"""
+     >
+
 type CommaSeparatedNumbers =
     YamlConfig<
         YamlText="""
@@ -625,6 +634,21 @@ let numericTests =
                 Expect.equal sut.``1`` 10 "value"
                 Expect.equal sut.``2`` 20 "value"
                 Expect.equal sut.``3a`` "foo" "value")
+
+            testCase "Empty nested list in a list of maps does not fail the type provider" (fun _ ->
+                let sut = EmptyNestedList()
+                Expect.equal sut.endpoints.Count 1 "endpoint count"
+                Expect.equal sut.endpoints.[0].name "first" "endpoint name"
+                Expect.equal sut.endpoints.[0].api_key.Count 0 "empty api_key list"
+
+                sut.LoadText
+                    """
+endpoints:
+  - name: first
+    api_key: [1, 2]
+"""
+
+                Expect.equal sut.endpoints.[0].api_key.Count 2 "reloaded api_key list")
 
             testCase "Mixed types are read as strings" (fun _ ->
                 let mt = MixedTypes()
