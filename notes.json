@@ -2,7 +2,7 @@
   "version": 1,
   "cursors": {
     "labelling_after": null,
-    "investigation_after": 119
+    "investigation_after": 121
   },
   "issues": [
     {
@@ -44,6 +44,14 @@
       "status": "merged",
       "updated_at": "2026-12-14",
       "note": "Initializes every YAML map-list default entry, including nested maps and lists. Also relevant to #66."
+    },
+    {
+      "issue": 121,
+      "pr": null,
+      "branch": "repo-assist/fix-issue-121-empty-yaml-list",
+      "status": "open",
+      "updated_at": "2026-12-14",
+      "note": "Draft PR (pending creation) falls back to obj for empty list samples; needs maintainer check of IList<obj>."
     }
   ],
   "checks": [
@@ -81,11 +89,6 @@
   "priorities": [
     {
       "task": 2,
-      "item": "#66/#167 map list defaults",
-      "note": "Fixed by merged #198; close after maintainer confirms."
-    },
-    {
-      "task": 2,
       "item": "#95 leading-zero inference",
       "note": "Needs maintainer decision on breaking change; do not open PR without approval."
     },
@@ -93,6 +96,16 @@
       "task": 2,
       "item": "#76, #119, #128 awaiting reporter reply",
       "note": "Revisit after replies or in 14 days."
+    },
+    {
+      "task": 2,
+      "item": "#121 empty list in map list",
+      "note": "Review draft PR; close after merge if accepted."
+    },
+    {
+      "task": 2,
+      "item": "#66/#167 map list defaults",
+      "note": "Fixed by merged #198; close after maintainer confirms."
     }
   ]
 }
