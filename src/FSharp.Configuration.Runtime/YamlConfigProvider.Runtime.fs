@@ -177,6 +177,12 @@ module Parser =
             |> Option.toList
 
         and makeListItemUpdaters (itemType: Type) (itemNodes: Node list) =
+            if itemType = typeof<obj> then
+                itemNodes
+                |> List.iter(function
+                    | Scalar _ -> ()
+                    | _ -> failwith "Only scalar values can be assigned to object lists.")
+
             itemNodes
             |> List.choose(function
                 | Scalar x -> Some x.BoxedValue

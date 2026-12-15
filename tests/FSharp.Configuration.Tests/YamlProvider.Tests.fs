@@ -650,6 +650,23 @@ endpoints:
 
                 Expect.equal sut.endpoints.[0].api_key.Count 2 "reloaded api_key list")
 
+            testCase "Reloading an empty object list with a map is rejected" (fun _ ->
+                let sut = EmptyNestedList()
+
+                let mixedMap =
+                    """endpoints:
+  - name: first
+    api_key: [1, {scope: read}]"""
+
+                let mapOnly =
+                    """endpoints:
+  - name: first
+    api_key: [{scope: read}]"""
+
+                Expect.throwsC (fun () -> sut.LoadText mixedMap) ignore
+
+                Expect.throwsC (fun () -> sut.LoadText mapOnly) ignore)
+
             testCase "Mixed types are read as strings" (fun _ ->
                 let mt = MixedTypes()
 
