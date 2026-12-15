@@ -2,7 +2,7 @@
   "version": 1,
   "cursors": {
     "labelling_after": null,
-    "investigation_after": 121
+    "investigation_after": 87
   },
   "issues": [
     {
@@ -47,11 +47,19 @@
     },
     {
       "issue": 121,
-      "pr": null,
+      "pr": 200,
       "branch": "repo-assist/fix-issue-121-empty-yaml-list",
+      "status": "merged",
+      "updated_at": "2026-12-14",
+      "note": "Merged as e5031c5 (empty YAML list type inference)."
+    },
+    {
+      "issue": 87,
+      "pr": null,
+      "branch": "repo-assist/fix-issue-87-selectconfig",
       "status": "open",
       "updated_at": "2026-12-14",
-      "note": "Draft PR (pending creation) falls back to obj for empty list samples; needs maintainer check of IList<obj>."
+      "note": "SelectExecutableFile with a .config path opened path+.config; fixed via OpenMappedExeConfiguration in AppSettingsProvider.Runtime.fs. Draft PR pending."
     }
   ],
   "checks": [
@@ -99,13 +107,13 @@
     },
     {
       "task": 2,
-      "item": "#121 empty list in map list",
-      "note": "Review draft PR; close after merge if accepted."
+      "item": "#66/#167 map list defaults",
+      "note": "Fixed by merged #198; close after maintainer confirms."
     },
     {
       "task": 2,
-      "item": "#66/#167 map list defaults",
-      "note": "Fixed by merged #198; close after maintainer confirms."
+      "item": "#87 .config redirect fix",
+      "note": "Draft PR pending creation; confirm after creation."
     }
   ]
 }
