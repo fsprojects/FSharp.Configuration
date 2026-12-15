@@ -467,6 +467,17 @@ endpoints:
 """
      >
 
+type EmptyNestedListWithValues =
+    YamlConfig<
+        YamlText="""
+endpoints:
+  - name: first
+    api_key: []
+  - name: second
+    api_key: [1, two]
+"""
+     >
+
 type CommaSeparatedNumbers =
     YamlConfig<
         YamlText="""
@@ -649,6 +660,16 @@ endpoints:
 """
 
                 Expect.equal sut.endpoints.[0].api_key.Count 2 "reloaded api_key list")
+
+            testCase "Design-time assignment boxes values for an empty nested list schema" (fun _ ->
+                let sut = EmptyNestedListWithValues()
+                let apiKeys = sut.endpoints.[1].api_key
+
+                Expect.equal apiKeys.Count 2 "second endpoint api_key count"
+                Expect.equal apiKeys.[0] (box 1) "boxed integer value"
+                Expect.equal (apiKeys.[0].GetType()) typeof<int> "boxed integer type"
+                Expect.equal apiKeys.[1] (box "two") "boxed string value"
+                Expect.equal (apiKeys.[1].GetType()) typeof<string> "boxed string type")
 
             testCase "Reloading an empty object list with a map is rejected" (fun _ ->
                 let sut = EmptyNestedList()
