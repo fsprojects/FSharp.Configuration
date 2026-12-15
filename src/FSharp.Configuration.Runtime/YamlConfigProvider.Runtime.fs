@@ -112,7 +112,8 @@ module Parser =
 
         let isObjectList =
             targetType.IsGenericType
-            && targetType.GetGenericTypeDefinition() = typedefof<ResizeArray<_>>
+            && (targetType.GetGenericTypeDefinition() = typedefof<ResizeArray<_>>
+                || targetType.GetGenericTypeDefinition() = typedefof<IList<_>>)
             && targetType.GetGenericArguments().[0] = typeof<obj>
 
         match types with
