@@ -2,26 +2,14 @@
   "version": 1,
   "cursors": {
     "labelling_after": null,
-    "investigation_after": 87
+    "investigation_after": 118
   },
   "issues": [
-    {
-      "number": 76,
-      "state": "commented",
-      "updated_at": "2026-12-14",
-      "note": "Asked reporter to confirm on current package; SharpYaml removed in 2.0.0, so likely obsolete."
-    },
     {
       "number": 95,
       "state": "awaiting_approval",
       "updated_at": "2026-12-14",
       "note": "Leading-zero ints inferred as int (Int32.TryParse). Breaking change; needs maintainer decision on InferTypes option."
-    },
-    {
-      "number": 119,
-      "state": "commented",
-      "updated_at": "2026-12-14",
-      "note": "Labelled needs investigation; asked reporter to confirm temp DLL still left behind. Path.GetTempFileName only in tests."
     },
     {
       "number": 128,
@@ -30,10 +18,16 @@
       "note": "Labelled question. Maintainer already asked for a repro in 2017; no reply since."
     },
     {
-      "number": 167,
+      "number": 109,
       "state": "awaiting_approval",
-      "updated_at": "2026-12-14",
-      "note": "PR #198 (merged) covers this shape; awaiting maintainer confirmation before closing #66/#167."
+      "updated_at": "2026-12-16",
+      "note": "Reporter resolved FSI working-directory issue; recommend closing."
+    },
+    {
+      "number": 118,
+      "state": "awaiting_approval",
+      "updated_at": "2026-12-16",
+      "note": "Contributor explained 1.0.1 targets .NET 4.6, not 4.5.2; recommend closing."
     }
   ],
   "fixes": [
@@ -55,11 +49,11 @@
     },
     {
       "issue": 87,
-      "pr": null,
+      "pr": 201,
       "branch": "repo-assist/fix-issue-87-selectconfig",
-      "status": "open",
-      "updated_at": "2026-12-14",
-      "note": "SelectExecutableFile with a .config path opened path+.config; fixed via OpenMappedExeConfiguration in AppSettingsProvider.Runtime.fs. Draft PR pending."
+      "status": "merged",
+      "updated_at": "2026-12-16",
+      "note": "Merged in #201; issue closed."
     }
   ],
   "checks": [
@@ -92,6 +86,18 @@
     {
       "key": "close-issue:148",
       "completed_at": "2026-12-13"
+    },
+    {
+      "key": "review-pr:198",
+      "completed_at": "2026-12-16"
+    },
+    {
+      "key": "check-comment:167",
+      "completed_at": "2026-12-16"
+    },
+    {
+      "key": "check-comment:175",
+      "completed_at": "2026-12-16"
     }
   ],
   "priorities": [
@@ -102,18 +108,13 @@
     },
     {
       "task": 2,
-      "item": "#76, #119, #128 awaiting reporter reply",
-      "note": "Revisit after replies or in 14 days."
+      "item": "#128 awaiting reporter reply",
+      "note": "Maintainer requested a repro; no reply since."
     },
     {
-      "task": 2,
-      "item": "#66/#167 map list defaults",
-      "note": "Fixed by merged #198; close after maintainer confirms."
-    },
-    {
-      "task": 2,
-      "item": "#87 .config redirect fix",
-      "note": "Draft PR pending creation; confirm after creation."
+      "task": 3,
+      "item": "#110 runtime INI selection",
+      "note": "Current section properties are static and close over design-time file path; evaluate additive instance API without breaking existing users."
     }
   ]
 }
