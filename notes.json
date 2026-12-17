@@ -2,7 +2,7 @@
   "version": 1,
   "cursors": {
     "labelling_after": null,
-    "investigation_after": 146
+    "investigation_after": 147
   },
   "issues": [
     {
@@ -30,10 +30,10 @@
       "note": "Contributor explained 1.0.1 targets .NET 4.6, not 4.5.2; recommend closing."
     },
     {
-      "number": 146,
+      "number": 147,
       "state": "awaiting_clarification",
-      "updated_at": "2026-12-16",
-      "note": "Suffix fallback in ResX.readValue (#184) should resolve Project.LogStrings.resources. Asked reporter to verify on current build."
+      "updated_at": "2026-12-17",
+      "note": "Asked for current VS/package versions and minimal edit/save reproduction; watcher timing is an unverified hypothesis."
     }
   ],
   "fixes": [
@@ -115,11 +115,6 @@
       "task": 3,
       "item": "#110 runtime INI selection",
       "note": "Current section properties are static and close over design-time file path; evaluate additive instance API without breaking existing users."
-    },
-    {
-      "task": 2,
-      "item": "#146 awaiting reporter verification",
-      "note": "Suffix fallback should resolve default manifest name; close if confirmed on current build."
     },
     {
       "task": 2,
