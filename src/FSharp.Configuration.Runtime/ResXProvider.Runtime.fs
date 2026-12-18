@@ -33,6 +33,7 @@ let private resolveResourceName (resourceName: string) (assembly: Assembly) =
     |> Option.map(fun name -> name.Substring(0, name.Length - ".resources".Length))
 
 let readValue resourceName (assembly: Assembly) key =
+    let resourceName = if isNull resourceName then String.Empty else resourceName
     let assemblyCache =
         resolvedNameCache.GetValue(assembly, fun _ -> ConcurrentDictionary())
 
