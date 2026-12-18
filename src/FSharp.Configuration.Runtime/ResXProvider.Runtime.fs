@@ -4,11 +4,12 @@ open System
 open System.Reflection
 open System.Resources
 open System.Collections.Concurrent
+open System.Runtime.CompilerServices
 
 let resourceManCache = ConcurrentDictionary<string * Assembly, ResourceManager>()
 
-// Manifest names are fixed for a loaded assembly, so the resolved name is cached. Failures are not cached.
-let private resolvedNameCache = ConcurrentDictionary<string * Assembly, string>()
+let private resolvedNameCache =
+    ConditionalWeakTable<Assembly, ConcurrentDictionary<string, string>>()
 
 let private resolveResourceName (resourceName: string) (assembly: Assembly) =
     let manifestNames = assembly.GetManifestResourceNames()
@@ -16,7 +17,7 @@ let private resolveResourceName (resourceName: string) (assembly: Assembly) =
 
     let matchedName =
         match Array.tryFind ((=) exactName) manifestNames with
-        | Some name -> name
+        | Some name -> Some name
         | None ->
             let suffix = "." + exactName
 
@@ -24,15 +25,24 @@ let private resolveResourceName (resourceName: string) (assembly: Assembly) =
                 manifestNames
                 |> Array.filter(fun name -> name.EndsWith(suffix, StringComparison.Ordinal))
             with
-            | [||] -> exactName
-            | [| name |] -> name
+            | [||] -> None
+            | [| name |] -> Some name
             | _ -> invalidOp(sprintf "Multiple manifest resources match '%s' in assembly '%s'." resourceName assembly.FullName)
 
-    matchedName.Substring(0, matchedName.Length - ".resources".Length)
+    matchedName
+    |> Option.map(fun name -> name.Substring(0, name.Length - ".resources".Length))
 
 let readValue resourceName (assembly: Assembly) key =
+    let assemblyCache =
+        resolvedNameCache.GetValue(assembly, fun _ -> ConcurrentDictionary())
+
     let resourceName =
-        resolvedNameCache.GetOrAdd((resourceName, assembly), (fun (name, asm) -> resolveResourceName name asm))
+        match assemblyCache.TryGetValue resourceName with
+        | true, resolvedName -> resolvedName
+        | false, _ ->
+            match resolveResourceName resourceName assembly with
+            | Some resolvedName -> assemblyCache.GetOrAdd(resourceName, resolvedName)
+            | None -> resourceName
 
     let resourceMan =
         resourceManCache.GetOrAdd((resourceName, assembly), (fun _ -> ResourceManager(resourceName, assembly)))
