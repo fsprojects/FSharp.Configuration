@@ -4,16 +4,20 @@ open System
 open System.Reflection
 open System.Resources
 open System.Collections.Concurrent
+open System.Runtime.CompilerServices
 
 let resourceManCache = ConcurrentDictionary<string * Assembly, ResourceManager>()
 
-let readValue resourceName (assembly: Assembly) key =
+let private resolvedNameCache =
+    ConditionalWeakTable<Assembly, ConcurrentDictionary<string, string>>()
+
+let private resolveResourceName (resourceName: string) (assembly: Assembly) =
     let manifestNames = assembly.GetManifestResourceNames()
     let exactName = resourceName + ".resources"
 
     let matchedName =
         match Array.tryFind ((=) exactName) manifestNames with
-        | Some name -> name
+        | Some name -> Some name
         | None ->
             let suffix = "." + exactName
 
@@ -21,12 +25,26 @@ let readValue resourceName (assembly: Assembly) key =
                 manifestNames
                 |> Array.filter(fun name -> name.EndsWith(suffix, StringComparison.Ordinal))
             with
-            | [||] -> exactName
-            | [| name |] -> name
+            | [||] -> None
+            | [| name |] -> Some name
             | _ -> invalidOp(sprintf "Multiple manifest resources match '%s' in assembly '%s'." resourceName assembly.FullName)
 
+    matchedName
+    |> Option.map(fun name -> name.Substring(0, name.Length - ".resources".Length))
+
+let readValue resourceName (assembly: Assembly) key =
+    let resourceName = if isNull resourceName then String.Empty else resourceName
+
+    let assemblyCache =
+        resolvedNameCache.GetValue(assembly, fun _ -> ConcurrentDictionary())
+
     let resourceName =
-        matchedName.Substring(0, matchedName.Length - ".resources".Length)
+        match assemblyCache.TryGetValue resourceName with
+        | true, resolvedName -> resolvedName
+        | false, _ ->
+            match resolveResourceName resourceName assembly with
+            | Some resolvedName -> assemblyCache.GetOrAdd(resourceName, resolvedName)
+            | None -> resourceName
 
     let resourceMan =
         resourceManCache.GetOrAdd((resourceName, assembly), (fun _ -> ResourceManager(resourceName, assembly)))
