@@ -7,7 +7,10 @@ open System.Collections.Concurrent
 
 let resourceManCache = ConcurrentDictionary<string * Assembly, ResourceManager>()
 
-let readValue resourceName (assembly: Assembly) key =
+// Manifest names are fixed for a loaded assembly, so the resolved name is cached. Failures are not cached.
+let private resolvedNameCache = ConcurrentDictionary<string * Assembly, string>()
+
+let private resolveResourceName (resourceName: string) (assembly: Assembly) =
     let manifestNames = assembly.GetManifestResourceNames()
     let exactName = resourceName + ".resources"
 
@@ -25,8 +28,11 @@ let readValue resourceName (assembly: Assembly) key =
             | [| name |] -> name
             | _ -> invalidOp(sprintf "Multiple manifest resources match '%s' in assembly '%s'." resourceName assembly.FullName)
 
+    matchedName.Substring(0, matchedName.Length - ".resources".Length)
+
+let readValue resourceName (assembly: Assembly) key =
     let resourceName =
-        matchedName.Substring(0, matchedName.Length - ".resources".Length)
+        resolvedNameCache.GetOrAdd((resourceName, assembly), (fun (name, asm) -> resolveResourceName name asm))
 
     let resourceMan =
         resourceManCache.GetOrAdd((resourceName, assembly), (fun _ -> ResourceManager(resourceName, assembly)))
