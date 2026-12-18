@@ -28,12 +28,6 @@
       "state": "awaiting_approval",
       "updated_at": "2026-12-16",
       "note": "Contributor explained 1.0.1 targets .NET 4.6, not 4.5.2; recommend closing."
-    },
-    {
-      "number": 147,
-      "state": "awaiting_clarification",
-      "updated_at": "2026-12-17",
-      "note": "Asked for current VS/package versions and minimal edit/save reproduction; watcher timing is an unverified hypothesis."
     }
   ],
   "fixes": [
@@ -103,6 +97,11 @@
   "priorities": [
     {
       "task": 2,
+      "item": "Review draft PR for ResX name cache",
+      "note": "Opened by Repo Assist this run; wait for maintainer review."
+    },
+    {
+      "task": 2,
       "item": "#95 leading-zero inference",
       "note": "Needs maintainer decision on breaking change; do not open PR without approval."
     },
@@ -114,12 +113,22 @@
     {
       "task": 3,
       "item": "#110 runtime INI selection",
-      "note": "Current section properties are static and close over design-time file path; evaluate additive instance API without breaking existing users."
+      "note": "Evaluate additive instance API without breaking existing users."
     },
     {
       "task": 2,
-      "item": "Paket pin upgrades pending review",
-      "note": "FSharp.Core 11 and ConfigurationManager 11 exist; verify before upgrading."
+      "item": "Paket major pin upgrades",
+      "note": "FSharp.Core 11 and ConfigurationManager 11 need a maintainer decision; Paket caps them."
+    },
+    {
+      "task": 4,
+      "item": "INI getValue caching",
+      "note": "Re-parses file on every property access. Caching changes live-reload behaviour; maintainer decision needed."
+    },
+    {
+      "task": 4,
+      "item": "Paket major pin upgrades",
+      "note": "FSharp.Core 11 and ConfigurationManager 11 are capped by Paket; major bumps are breaking and need approval."
     }
   ]
 }
