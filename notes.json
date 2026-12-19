@@ -28,6 +28,12 @@
       "state": "awaiting_approval",
       "updated_at": "2026-12-16",
       "note": "Contributor explained 1.0.1 targets .NET 4.6, not 4.5.2; recommend closing."
+    },
+    {
+      "number": 140,
+      "state": "awaiting_approval",
+      "updated_at": "2026-12-17",
+      "note": "FSI NotSupportedException comes from BCL ResourceManager.GetObject on a dynamic assembly; pre-#204 code made the same call, so #204 is not the cause. Needs FSI-specific design."
     }
   ],
   "fixes": [
@@ -97,8 +103,13 @@
   "priorities": [
     {
       "task": 2,
-      "item": "Review draft PR for ResX name cache",
-      "note": "Opened by Repo Assist this run; wait for maintainer review."
+      "item": "Review Paket 12.0.2 draft PR",
+      "note": "Opened by Repo Assist; wait for maintainer review."
+    },
+    {
+      "task": 2,
+      "item": "#140 FSI dynamic assembly",
+      "note": "Needs FSI-specific design; do not ship a guard that does not fix the reported FSI scenario."
     },
     {
       "task": 2,
@@ -124,11 +135,6 @@
       "task": 4,
       "item": "INI getValue caching",
       "note": "Re-parses file on every property access. Caching changes live-reload behaviour; maintainer decision needed."
-    },
-    {
-      "task": 4,
-      "item": "Paket major pin upgrades",
-      "note": "FSharp.Core 11 and ConfigurationManager 11 are capped by Paket; major bumps are breaking and need approval."
     }
   ]
 }
