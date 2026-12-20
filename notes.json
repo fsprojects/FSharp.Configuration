@@ -2,7 +2,7 @@
   "version": 1,
   "cursors": {
     "labelling_after": null,
-    "investigation_after": 147
+    "investigation_after": 174
   },
   "issues": [
     {
@@ -34,6 +34,12 @@
       "state": "awaiting_approval",
       "updated_at": "2026-12-17",
       "note": "FSI NotSupportedException comes from BCL ResourceManager.GetObject on a dynamic assembly; pre-#204 code made the same call, so #204 is not the cause. Needs FSI-specific design."
+    },
+    {
+      "number": 154,
+      "state": "awaiting_clarification",
+      "updated_at": "2026-12-19",
+      "note": "System.Runtime.Caching code purged in 2018; no live reference. Asked reporters to retest on current release; close if not reproducible."
     }
   ],
   "fixes": [
@@ -103,11 +109,6 @@
   "priorities": [
     {
       "task": 2,
-      "item": "Review Paket 12.0.2 draft PR",
-      "note": "Opened by Repo Assist; wait for maintainer review."
-    },
-    {
-      "task": 2,
       "item": "#140 FSI dynamic assembly",
       "note": "Needs FSI-specific design; do not ship a guard that does not fix the reported FSI scenario."
     },
@@ -135,6 +136,11 @@
       "task": 4,
       "item": "INI getValue caching",
       "note": "Re-parses file on every property access. Caching changes live-reload behaviour; maintainer decision needed."
+    },
+    {
+      "task": 2,
+      "item": "#154 awaiting retest",
+      "note": "Comment posted; close if the Runtime.Caching error no longer reproduces."
     }
   ]
 }
