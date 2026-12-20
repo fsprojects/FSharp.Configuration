@@ -2,7 +2,7 @@
   "version": 1,
   "cursors": {
     "labelling_after": null,
-    "investigation_after": 177
+    "investigation_after": 157
   },
   "issues": [
     {
@@ -24,18 +24,6 @@
       "note": "Labelled question. Maintainer already asked for a repro in 2017; no reply since."
     },
     {
-      "number": 109,
-      "state": "awaiting_approval",
-      "updated_at": "2026-12-16",
-      "note": "Reporter resolved FSI working-directory issue; recommend closing."
-    },
-    {
-      "number": 118,
-      "state": "awaiting_approval",
-      "updated_at": "2026-12-16",
-      "note": "Contributor explained 1.0.1 targets .NET 4.6, not 4.5.2; recommend closing."
-    },
-    {
       "number": 140,
       "state": "awaiting_approval",
       "updated_at": "2026-12-17",
@@ -46,6 +34,12 @@
       "state": "awaiting_clarification",
       "updated_at": "2026-12-19",
       "note": "System.Runtime.Caching code purged in 2018; no live reference. Asked reporters to retest on current release; close if not reproducible."
+    },
+    {
+      "number": 157,
+      "state": "awaiting_clarification",
+      "updated_at": "2026-12-21",
+      "note": "ResX ResXFileRef icon culture error. Asked reporter for minimal repro and resx/project details. Not reproduced yet."
     }
   ],
   "fixes": [
@@ -76,16 +70,16 @@
   ],
   "checks": [
     {
-      "area": "tests",
-      "checked_at": "2026-12-20",
-      "result": "Baseline RunTests on master: 66 passed, 1 ignored, 0 failed; CheckFormat passes.",
-      "follow_up": "Re-run after any code change."
-    },
-    {
       "area": "docs",
       "checked_at": "2026-12-14",
       "result": "AppSettings docs do not describe type inference; leading-zero behaviour undocumented.",
       "follow_up": "Document inference rules if #95 is resolved."
+    },
+    {
+      "area": "tests",
+      "checked_at": "2026-12-21",
+      "result": "RunTests on master: 66 passed, 1 ignored, 0 failed; CheckFormat passes. Build needs XDG_RUNTIME_DIR set to a writable dir on this runner.",
+      "follow_up": "Re-run after any code change."
     }
   ],
   "completed_actions": [
