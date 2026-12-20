@@ -17,6 +17,10 @@ let tests =
         "ResX Provider tests"
         [
             testCase "Can return a string from the resource file" (fun _ -> Expect.equal Resource1.Greetings "Hello World!" "value")
+            testCase "Works in a netstandard2.0 class library" (fun _ ->
+                Expect.equal (ResXNetStandard.Library.greeting()) "Hello from netstandard2.0" "value")
+            testCase "Reads resources of the declaring assembly when accessed from another one" (fun _ ->
+                Expect.equal ResXNetStandard.Library.Strings.Greeting "Hello from netstandard2.0" "value")
             testCase "Prefers exact manifest resource names" (fun _ ->
                 Expect.equal (ResX.readValue "Lookup" assembly "Value") "exact" "exact name wins")
             testCase "Rejects ambiguous manifest resource suffixes" (fun _ ->
