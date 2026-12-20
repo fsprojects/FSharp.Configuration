@@ -2,9 +2,15 @@
   "version": 1,
   "cursors": {
     "labelling_after": null,
-    "investigation_after": 174
+    "investigation_after": 177
   },
   "issues": [
+    {
+      "number": 176,
+      "state": "awaiting_clarification",
+      "updated_at": "2026-12-20",
+      "note": "FS3033 readValue[Object] suggests provided type fell back to obj in resolveValueType. Asked reporter for resx entry and project/framework details."
+    },
     {
       "number": 95,
       "state": "awaiting_approval",
@@ -70,6 +76,12 @@
   ],
   "checks": [
     {
+      "area": "tests",
+      "checked_at": "2026-12-20",
+      "result": "Baseline RunTests on master: 66 passed, 1 ignored, 0 failed; CheckFormat passes.",
+      "follow_up": "Re-run after any code change."
+    },
+    {
       "area": "docs",
       "checked_at": "2026-12-14",
       "result": "AppSettings docs do not describe type inference; leading-zero behaviour undocumented.",
@@ -107,6 +119,11 @@
     }
   ],
   "priorities": [
+    {
+      "task": 2,
+      "item": "#176 awaiting resx details",
+      "note": "If the resx entry is a plain string, the obj fallback is not the cause; check WASM trimming or reflection."
+    },
     {
       "task": 2,
       "item": "#140 FSI dynamic assembly",
