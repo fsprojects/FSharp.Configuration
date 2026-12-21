@@ -2,9 +2,15 @@
   "version": 1,
   "cursors": {
     "labelling_after": null,
-    "investigation_after": 157
+    "investigation_after": 209
   },
   "issues": [
+    {
+      "number": 209,
+      "state": "awaiting_clarification",
+      "updated_at": "2026-12-22",
+      "note": ".resw is embedded as raw XML, so runtime lookup fails. Commented with a design choice (reject .resw or support it); labelled bug."
+    },
     {
       "number": 176,
       "state": "awaiting_clarification",
@@ -77,9 +83,9 @@
     },
     {
       "area": "tests",
-      "checked_at": "2026-12-21",
-      "result": "RunTests on master: 66 passed, 1 ignored, 0 failed; CheckFormat passes. Build needs XDG_RUNTIME_DIR set to a writable dir on this runner.",
-      "follow_up": "Re-run after any code change."
+      "checked_at": "2026-12-22",
+      "result": "CheckFormat and Build pass on master (after dotnet tool restore and paket restore); RunTests last recorded 66 passed, 1 ignored.",
+      "follow_up": "Re-run RunTests after any code change."
     }
   ],
   "completed_actions": [
