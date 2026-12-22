@@ -2,7 +2,7 @@
   "version": 1,
   "cursors": {
     "labelling_after": null,
-    "investigation_after": 209
+    "investigation_after": 122
   },
   "issues": [
     {
@@ -46,6 +46,12 @@
       "state": "awaiting_clarification",
       "updated_at": "2026-12-21",
       "note": "ResX ResXFileRef icon culture error. Asked reporter for minimal repro and resx/project details. Not reproduced yet."
+    },
+    {
+      "number": 122,
+      "state": "awaiting_approval",
+      "updated_at": "2026-12-22",
+      "note": "2017 Yaml type visibility from referencing project; IDE repro external, not reproduced here. No fix attempted."
     }
   ],
   "fixes": [
@@ -84,7 +90,7 @@
     {
       "area": "tests",
       "checked_at": "2026-12-22",
-      "result": "CheckFormat and Build pass on master (after dotnet tool restore and paket restore); RunTests last recorded 66 passed, 1 ignored.",
+      "result": "CheckFormat and RunTests pass on master; RunTests 66 passed, 1 ignored, 0 failed (matches last baseline).",
       "follow_up": "Re-run RunTests after any code change."
     }
   ],
