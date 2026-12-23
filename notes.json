@@ -2,7 +2,7 @@
   "version": 1,
   "cursors": {
     "labelling_after": null,
-    "investigation_after": 122
+    "investigation_after": 177
   },
   "issues": [
     {
@@ -10,12 +10,6 @@
       "state": "awaiting_clarification",
       "updated_at": "2026-12-22",
       "note": ".resw is embedded as raw XML, so runtime lookup fails. Commented with a design choice (reject .resw or support it); labelled bug."
-    },
-    {
-      "number": 176,
-      "state": "awaiting_clarification",
-      "updated_at": "2026-12-20",
-      "note": "FS3033 readValue[Object] suggests provided type fell back to obj in resolveValueType. Asked reporter for resx entry and project/framework details."
     },
     {
       "number": 95,
@@ -36,22 +30,22 @@
       "note": "FSI NotSupportedException comes from BCL ResourceManager.GetObject on a dynamic assembly; pre-#204 code made the same call, so #204 is not the cause. Needs FSI-specific design."
     },
     {
-      "number": 154,
-      "state": "awaiting_clarification",
-      "updated_at": "2026-12-19",
-      "note": "System.Runtime.Caching code purged in 2018; no live reference. Asked reporters to retest on current release; close if not reproducible."
-    },
-    {
-      "number": 157,
-      "state": "awaiting_clarification",
-      "updated_at": "2026-12-21",
-      "note": "ResX ResXFileRef icon culture error. Asked reporter for minimal repro and resx/project details. Not reproduced yet."
-    },
-    {
       "number": 122,
       "state": "awaiting_approval",
       "updated_at": "2026-12-22",
       "note": "2017 Yaml type visibility from referencing project; IDE repro external, not reproduced here. No fix attempted."
+    },
+    {
+      "number": 177,
+      "state": "awaiting_clarification",
+      "updated_at": "2026-12-22",
+      "note": "Not reproduced on Linux with dotnet fsi (YamlConfig with docs sample). Asked reporter for dotnet --info, failure context, and latest-release retest."
+    },
+    {
+      "number": 166,
+      "state": "awaiting_clarification",
+      "updated_at": "2026-12-22",
+      "note": "paket.lock pins ConfigurationManager 10.x; reported 5.0.0.0 load failure looks stale. Asked for latest-release retest and restored version."
     }
   ],
   "fixes": [
@@ -90,7 +84,7 @@
     {
       "area": "tests",
       "checked_at": "2026-12-22",
-      "result": "CheckFormat and RunTests pass on master; RunTests 66 passed, 1 ignored, 0 failed (matches last baseline).",
+      "result": "CheckFormat and RunTests pass on master; RunTests 66 passed, 1 ignored, 0 failed, 0 errored.",
       "follow_up": "Re-run RunTests after any code change."
     }
   ],
@@ -127,8 +121,13 @@
   "priorities": [
     {
       "task": 2,
-      "item": "#176 awaiting resx details",
-      "note": "If the resx entry is a plain string, the obj fallback is not the cause; check WASM trimming or reflection."
+      "item": "#177 awaiting reporter details",
+      "note": "Check for reply; do not reproduce further without platform details."
+    },
+    {
+      "task": 2,
+      "item": "#166 awaiting retest",
+      "note": "Close if the latest release no longer shows the 5.0.0.0 load failure."
     },
     {
       "task": 2,
@@ -141,19 +140,9 @@
       "note": "Needs maintainer decision on breaking change; do not open PR without approval."
     },
     {
-      "task": 2,
-      "item": "#128 awaiting reporter reply",
-      "note": "Maintainer requested a repro; no reply since."
-    },
-    {
       "task": 3,
       "item": "#110 runtime INI selection",
-      "note": "Evaluate additive instance API without breaking existing users."
-    },
-    {
-      "task": 2,
-      "item": "Paket major pin upgrades",
-      "note": "FSharp.Core 11 and ConfigurationManager 11 need a maintainer decision; Paket caps them."
+      "note": "Maintainer said no plans; needs an additive instance API design before any PR."
     },
     {
       "task": 4,
@@ -162,8 +151,8 @@
     },
     {
       "task": 2,
-      "item": "#154 awaiting retest",
-      "note": "Comment posted; close if the Runtime.Caching error no longer reproduces."
+      "item": "Paket major pin upgrades",
+      "note": "FSharp.Core 11 and ConfigurationManager 11 need a maintainer decision; Paket caps them."
     }
   ]
 }
