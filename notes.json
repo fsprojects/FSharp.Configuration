@@ -153,6 +153,11 @@
       "task": 2,
       "item": "Paket major pin upgrades",
       "note": "FSharp.Core 11 and ConfigurationManager 11 need a maintainer decision; Paket caps them."
+    },
+    {
+      "task": 9,
+      "item": "YAML list reorder on reload",
+      "note": "Runtime sorts comparable lists before comparing; a reorder may be ignored. Verify with a credential-free fixture and add regression coverage before fixing."
     }
   ]
 }
