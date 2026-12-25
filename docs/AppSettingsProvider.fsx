@@ -57,7 +57,7 @@ Reading and writing from the config
 Settings.Test2
 // [fsi:val it : string = "Some Test Value 5"]
 
-// verify the file name
+// inspect the design-time sample file name
 Settings.ConfigFileName
 // [fsi:val it : string = "C:\Code\FSharp.Configuration\docs\content\app.config"]
 
@@ -70,8 +70,13 @@ Settings.ConnectionStrings.Test
 Using AppSettingsProvider in *.fsx-script
 -----------------------------------------
 
-The default executable is the current project .config. (Which is Fsi.exe.config in F# interactive.)
-How ever, if you want to modify the configuration of some other application, you can do with SelectExecutableFile-method:
+The file supplied to `AppSettings` determines the available properties and their types at design time.
+`ConfigFileName` reports that sample file's resolved path, not necessarily the file used at runtime.
+
+At runtime, settings are read from the current executable's configuration by default. To read or
+modify another application's configuration, call `SelectExecutableFile` with the executable path
+or the path to its `.config` file. The selected file must exist; otherwise the current executable's
+configuration is used. Selecting a file does not change `ConfigFileName` or the generated properties.
 *)
 
 let path = System.IO.Path.Combine [| __SOURCE_DIRECTORY__; "bin"; "myProject.exe" |]
