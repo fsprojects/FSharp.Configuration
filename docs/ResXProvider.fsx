@@ -25,6 +25,10 @@ open FSharp.Configuration
 type Resource1 = ResXProvider<file="Resource1.resx">
 
 (**
+The provider is generative, so it has to be used through a type alias as above;
+`ResXProvider<"Resource1.resx">.Greetings` does not compile. The properties read the resources
+of the assembly that declares the alias, even when they are accessed from another assembly.
+
 Now you have typed access to .resx files:
 
 ![alt text](img/ResXProvider.png "Intellisense for .resx files")

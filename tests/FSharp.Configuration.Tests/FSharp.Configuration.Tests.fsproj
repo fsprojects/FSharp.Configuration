@@ -42,6 +42,7 @@
     <ProjectReference Include="..\..\src\FSharp.Configuration.Runtime\FSharp.Configuration.Runtime.fsproj" />
     <ProjectReference Include="..\Fixtures\TypeCollision.First\TypeCollision.First.csproj" />
     <ProjectReference Include="..\Fixtures\TypeCollision.Second\TypeCollision.Second.csproj" />
+    <ProjectReference Include="..\Fixtures\ResXNetStandard\ResXNetStandard.fsproj" />
   </ItemGroup>
   <Import Project="..\..\.paket\Paket.Restore.targets" />
 </Project>

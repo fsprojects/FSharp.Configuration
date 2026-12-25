@@ -4,6 +4,7 @@ open System
 open System.IO
 open System.Reflection
 open System.Xml.Linq
+open FSharp.Quotations
 open ProviderImplementation.ProvidedTypes
 open FSharp.Configuration.Helper
 
@@ -184,7 +185,7 @@ let private toProperties (context: Context) (filePath: FilePath) resourceName : 
                 key,
                 ty,
                 isStatic = true,
-                getterCode = fun _ -> <@@ ResX.readValue resourceName (Assembly.GetExecutingAssembly()) key @@>
+                getterCode = fun _ -> Expr.Coerce(<@@ ResX.readValue resourceName (Assembly.GetExecutingAssembly()) key @@>, ty)
             )
 
         if not(String.IsNullOrEmpty comment) then
@@ -194,11 +195,16 @@ let private toProperties (context: Context) (filePath: FilePath) resourceName : 
 
 /// Creates provided type from static resource file parameter
 let private createResXProvider (context: Context) typeName resourceName filePath =
+    // Generative: the getters are compiled into the declaring assembly, so `GetExecutingAssembly` keeps returning
+    // the assembly with the resources when a caller from another assembly is inlined.
+    let assembly = ProvidedAssembly()
+
     let ty =
-        ProvidedTypeDefinition(thisAssembly, rootNamespace, typeName, baseType = Some typeof<obj>)
+        ProvidedTypeDefinition(assembly, rootNamespace, typeName, baseType = Some typeof<obj>, isErased = false)
 
     ty.SetAttributes(ty.Attributes ||| TypeAttributes.Abstract ||| TypeAttributes.Sealed)
     toProperties context filePath resourceName |> Seq.iter ty.AddMember
+    assembly.AddTypes [ ty ]
     ty
 
 let inline private replace (oldChar: char) (newChar: char) (s: string) =
@@ -206,7 +212,8 @@ let inline private replace (oldChar: char) (newChar: char) (s: string) =
 
 let internal typedResources(context: Context) =
     try
-        let resXType = erasedType<obj> thisAssembly rootNamespace "ResXProvider" None
+        let resXType =
+            ProvidedTypeDefinition(thisAssembly, rootNamespace, "ResXProvider", Some typeof<obj>, isErased = false)
 
         resXType.DefineStaticParameters(
             parameters = [ ProvidedStaticParameter("file", typeof<string>) ],
