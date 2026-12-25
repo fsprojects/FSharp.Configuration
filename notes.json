@@ -2,7 +2,7 @@
   "version": 1,
   "cursors": {
     "labelling_after": null,
-    "investigation_after": 177
+    "investigation_after": 50
   },
   "issues": [
     {
@@ -77,15 +77,15 @@
   "checks": [
     {
       "area": "docs",
-      "checked_at": "2026-12-14",
-      "result": "AppSettings docs do not describe type inference; leading-zero behaviour undocumented.",
-      "follow_up": "Document inference rules if #95 is resolved."
+      "checked_at": "2026-12-25",
+      "result": "Prepared AppSettings design-time versus runtime configuration documentation on repo-assist/basics-appsettings-runtime-path-20261225.",
+      "follow_up": "Review the proposed documentation PR."
     },
     {
       "area": "tests",
-      "checked_at": "2026-12-22",
-      "result": "CheckFormat and RunTests pass on master; RunTests 66 passed, 1 ignored, 0 failed, 0 errored.",
-      "follow_up": "Re-run RunTests after any code change."
+      "checked_at": "2026-12-25",
+      "result": "Tool restore failed before execution because the NuGet migration mutex could not open the runtime directory; build and tests did not run.",
+      "follow_up": "Run restore, format, build and tests on a working runner."
     }
   ],
   "completed_actions": [
@@ -116,6 +116,18 @@
     {
       "key": "check-comment:175",
       "completed_at": "2026-12-16"
+    },
+    {
+      "key": "close-issue:109",
+      "completed_at": "2026-12-25"
+    },
+    {
+      "key": "close-issue:118",
+      "completed_at": "2026-12-25"
+    },
+    {
+      "key": "close-issue:154",
+      "completed_at": "2026-12-25"
     }
   ],
   "priorities": [
