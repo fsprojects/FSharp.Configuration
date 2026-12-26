@@ -84,8 +84,8 @@
     {
       "area": "tests",
       "checked_at": "2026-12-25",
-      "result": "Tool restore failed before execution because the NuGet migration mutex could not open the runtime directory; build and tests did not run.",
-      "follow_up": "Run restore, format, build and tests on a working runner."
+      "result": "Restore needs XDG_RUNTIME_DIR set to a writable scratch dir because the NuGet mutex path under /run/user is missing on this runner. With that set, restore succeeds and RunTests passes (68 passed, 1 ignored, 0 failed).",
+      "follow_up": "Re-run RunTests before any code change."
     }
   ],
   "completed_actions": [
@@ -169,7 +169,7 @@
     {
       "task": 9,
       "item": "YAML list reorder on reload",
-      "note": "Runtime sorts comparable lists before comparing; a reorder may be ignored. Verify with a credential-free fixture and add regression coverage before fixing."
+      "note": "Probe confirmed reloading [b;a] into a default [a;b] keeps [a;b] for sortable lists. Intent is ambiguous; maintainer must decide whether order matters. No PR without approval."
     }
   ]
 }
