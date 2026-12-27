@@ -34,7 +34,7 @@ Reference the type provider assembly and configure it to use your ini file:
 open FSharp.Configuration
 
 // Let the type provider do it's work
-type IniFileType = IniFile<"Sample.ini ">
+type IniFileType = IniFile<"Sample.ini">
 
 // read a value from the config
 IniFileType.Section1.intSetting
