@@ -32,6 +32,15 @@ let private resolveResourceName (resourceName: string) (assembly: Assembly) =
     matchedName
     |> Option.map(fun name -> name.Substring(0, name.Length - ".resources".Length))
 
+/// F# Interactive compiles scripts into in-memory assemblies, which never contain embedded resources.
+/// Compiled assemblies used from a script have a location or, when loaded from bytes, manifest resources.
+let private isScriptAssembly(assembly: Assembly) =
+    (assembly.IsDynamic
+     || (String.IsNullOrEmpty assembly.Location
+         && Array.isEmpty(assembly.GetManifestResourceNames())))
+    && AppDomain.CurrentDomain.GetAssemblies()
+       |> Array.exists(fun loaded -> loaded.GetName().Name.StartsWith("FSI-ASSEMBLY", StringComparison.Ordinal))
+
 let readValue resourceName (assembly: Assembly) key =
     let resourceName = if isNull resourceName then String.Empty else resourceName
 
@@ -42,6 +51,15 @@ let readValue resourceName (assembly: Assembly) key =
         match assemblyCache.TryGetValue resourceName with
         | true, resolvedName -> resolvedName
         | false, _ ->
+            // Checked first because dynamic assemblies can throw when their manifest resources are listed.
+            if isScriptAssembly assembly then
+                raise
+                <| NotSupportedException(
+                    sprintf
+                        "Cannot read resource '%s': ResXProvider is not supported in F# scripts, because they have no embedded resources. Declare the provided type in a compiled project and reference its DLL from the script."
+                        resourceName
+                )
+
             match resolveResourceName resourceName assembly with
             | Some resolvedName -> assemblyCache.GetOrAdd(resourceName, resolvedName)
             | None -> resourceName

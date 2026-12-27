@@ -1,6 +1,9 @@
 module FSharp.Configuration.Tests.ResXTests
 
 open System
+open System.Reflection
+open System.Reflection.Emit
+open System.Resources
 open FSharp.Configuration
 open Expecto
 
@@ -25,6 +28,18 @@ let tests =
                 Expect.equal (ResX.readValue "Lookup" assembly "Value") "exact" "exact name wins")
             testCase "Rejects ambiguous manifest resource suffixes" (fun _ ->
                 Expect.throwsT<InvalidOperationException> (fun () -> ResX.readValue "Ambiguous" assembly "Value" |> ignore) "ambiguous suffix")
+            testCase "Explains that F# scripts are not supported (#140)" (fun _ ->
+                let scriptAssembly =
+                    AssemblyBuilder.DefineDynamicAssembly(AssemblyName "FSI-ASSEMBLY", AssemblyBuilderAccess.Run)
+
+                Expect.throwsC (fun () -> ResX.readValue "Script" scriptAssembly "Value" |> ignore) (fun ex ->
+                    Expect.equal (ex.GetType()) typeof<NotSupportedException> "exception type"
+                    Expect.stringContains ex.Message "not supported in F# scripts" "message")
+
+                // A compiled assembly used from a script still reports the missing resource itself.
+                Expect.throwsT<MissingManifestResourceException>
+                    (fun () -> ResX.readValue "DoesNotExist" assembly "Value" |> ignore)
+                    "compiled assembly")
 
             if OperatingSystem.IsWindows() then
                 testCase imageTest (fun _ ->
