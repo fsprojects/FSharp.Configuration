@@ -40,6 +40,23 @@ let tests =
                 Expect.throwsT<MissingManifestResourceException>
                     (fun () -> ResX.readValue "DoesNotExist" assembly "Value" |> ignore)
                     "compiled assembly")
+            testCase "Recognizes the in-memory assembly of a type provided in an F# script (#140)" (fun _ ->
+                // Same shape as the type provider SDK output: loaded from bytes, random name, module "MainModule".
+                let builder =
+                    PersistedAssemblyBuilder(AssemblyName "tmpProvided", typeof<obj>.Assembly)
+
+                builder.DefineDynamicModule "MainModule" |> ignore
+                use stream = new IO.MemoryStream()
+                builder.Save stream
+                let providedAssembly = Assembly.Load(stream.ToArray())
+
+                Expect.isFalse providedAssembly.IsDynamic "not dynamic"
+                Expect.equal providedAssembly.Location "" "loaded from bytes"
+                Expect.equal providedAssembly.ManifestModule.ScopeName "MainModule" "module name"
+
+                Expect.throwsC (fun () -> ResX.readValue "Script" providedAssembly "Value" |> ignore) (fun ex ->
+                    Expect.equal (ex.GetType()) typeof<NotSupportedException> "exception type"
+                    Expect.stringContains ex.Message "not supported in F# scripts" "message"))
             testCase "Does not mistake a compiled assembly loaded from bytes for an F# script" (fun _ ->
                 // F# Interactive is present, but the assembly being read was not emitted by it.
                 let scriptAssembly =
