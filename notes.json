@@ -2,7 +2,7 @@
   "version": 1,
   "cursors": {
     "labelling_after": null,
-    "investigation_after": 50
+    "investigation_after": 123
   },
   "issues": [
     {
@@ -46,6 +46,12 @@
       "state": "awaiting_clarification",
       "updated_at": "2026-12-22",
       "note": "paket.lock pins ConfigurationManager 10.x; reported 5.0.0.0 load failure looks stale. Asked for latest-release retest and restored version."
+    },
+    {
+      "number": 123,
+      "state": "awaiting_clarification",
+      "updated_at": "2026-12-27",
+      "note": "TimeSpan misinference no longer reproduces at parser level (66123 -> Int, 001 -> Int 1). Leading zeros still lost; same question as #95. Commented asking for a current repro; workaround InferTypesFromStrings=false."
     }
   ],
   "fixes": [
@@ -75,12 +81,6 @@
     }
   ],
   "checks": [
-    {
-      "area": "docs",
-      "checked_at": "2026-12-27",
-      "result": "IniTypeProvider docs used the path \"Sample.ini \" (trailing space), which fails to resolve. Fixed on repo-assist/docs-ini-sample-path (draft PR pending maintainer review).",
-      "follow_up": "Remove the record once the PR is merged or closed."
-    },
     {
       "area": "tests",
       "checked_at": "2026-12-27",
@@ -133,11 +133,6 @@
   "priorities": [
     {
       "task": 2,
-      "item": "Docs PR: IniTypeProvider sample path",
-      "note": "Draft PR on repo-assist/docs-ini-sample-path. Check for maintainer review and merge or close status."
-    },
-    {
-      "task": 2,
       "item": "#177 awaiting reporter details",
       "note": "Check for reply; do not reproduce further without platform details."
     },
@@ -170,6 +165,11 @@
       "task": 2,
       "item": "Paket major pin upgrades",
       "note": "FSharp.Core 11 and ConfigurationManager 11 need a maintainer decision; Paket caps them."
+    },
+    {
+      "task": 2,
+      "item": "#123 awaiting reporter repro",
+      "note": "Commented 2026-12-27. Close or fold into #95 if no reply."
     }
   ]
 }
