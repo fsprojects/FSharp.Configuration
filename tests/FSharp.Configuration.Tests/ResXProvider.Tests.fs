@@ -40,6 +40,24 @@ let tests =
                 Expect.throwsT<MissingManifestResourceException>
                     (fun () -> ResX.readValue "DoesNotExist" assembly "Value" |> ignore)
                     "compiled assembly")
+            testCase "Does not mistake a compiled assembly loaded from bytes for an F# script" (fun _ ->
+                // F# Interactive is present, but the assembly being read was not emitted by it.
+                let scriptAssembly =
+                    AssemblyBuilder.DefineDynamicAssembly(AssemblyName "FSI-ASSEMBLY", AssemblyBuilderAccess.Run)
+
+                let compiledAssembly =
+                    IO.Path.Combine(AppContext.BaseDirectory, "TypeCollision.First.dll")
+                    |> IO.File.ReadAllBytes
+                    |> Assembly.Load
+
+                Expect.equal compiledAssembly.Location "" "loaded from bytes"
+                Expect.isEmpty (compiledAssembly.GetManifestResourceNames()) "no embedded resources"
+
+                Expect.throwsT<MissingManifestResourceException>
+                    (fun () -> ResX.readValue "DoesNotExist" compiledAssembly "Value" |> ignore)
+                    "missing resource"
+
+                GC.KeepAlive scriptAssembly)
 
             if OperatingSystem.IsWindows() then
                 testCase imageTest (fun _ ->

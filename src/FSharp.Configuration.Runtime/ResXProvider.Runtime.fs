@@ -32,14 +32,14 @@ let private resolveResourceName (resourceName: string) (assembly: Assembly) =
     matchedName
     |> Option.map(fun name -> name.Substring(0, name.Length - ".resources".Length))
 
-/// F# Interactive compiles scripts into in-memory assemblies, which never contain embedded resources.
-/// Compiled assemblies used from a script have a location or, when loaded from bytes, manifest resources.
+/// Detects assemblies emitted for F# scripts, which never contain embedded resources: those of F# Interactive itself,
+/// and the in-memory ones the type provider SDK emits for provided types, whose module is always named "MainModule".
+/// The module of a compiled assembly is named after its file, even when the assembly is loaded from bytes.
 let private isScriptAssembly(assembly: Assembly) =
-    (assembly.IsDynamic
-     || (String.IsNullOrEmpty assembly.Location
-         && Array.isEmpty(assembly.GetManifestResourceNames())))
-    && AppDomain.CurrentDomain.GetAssemblies()
-       |> Array.exists(fun loaded -> loaded.GetName().Name.StartsWith("FSI-ASSEMBLY", StringComparison.Ordinal))
+    assembly.GetName().Name.StartsWith("FSI-ASSEMBLY", StringComparison.Ordinal)
+    || (not assembly.IsDynamic
+        && String.IsNullOrEmpty assembly.Location
+        && assembly.ManifestModule.ScopeName = "MainModule")
 
 let readValue resourceName (assembly: Assembly) key =
     let resourceName = if isNull resourceName then String.Empty else resourceName
