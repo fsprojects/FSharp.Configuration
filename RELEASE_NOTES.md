@@ -1,3 +1,16 @@
+#### 4.1.0 - 28.12.2026
+
+- **Breaking: `ResXProvider` now requires a type alias.** Replace `ResXProvider<"Strings.resx">.Greeting` with `type Strings = ResXProvider<"Strings.resx">` and use `Strings.Greeting`. The generated type reads resources from the assembly that declares the alias, fixing cross-assembly lookups in optimized builds (#208).
+- Cache resolved ResX resource names to avoid scanning the assembly on every lookup (#204).
+- Report a clear error when reading ResX resources from a provider declared in an F# script. To use the provider from a script, declare the alias in a compiled project and reference its DLL (#213).
+- `AppSettings.SelectExecutableFile` now accepts `.config` paths directly instead of appending a second `.config` suffix. The docs clarify which file supplies the design-time schema and which file is read at runtime (#201, #211).
+- Report missing or invalid AppSettings configuration files at design time instead of silently generating a type without settings (#183).
+- `YamlConfig` initializes defaults for every entry in a list of maps and accepts empty nested lists. If the sample gives no element type, the generated list can be populated with scalar values at runtime (#198, #200).
+- Keep comma-separated text and unhyphenated GUID-like strings as strings rather than inferring floats or GUIDs (#192, #195).
+- Preserve whole-number floats when saving and reloading YAML, and round-trip `NaN` and infinities (#189).
+- Document `YamlConfig` static parameters and fix the `IniFile` documentation sample path (#214, #212).
+- Add regression coverage for loading a missing YAML file and update Paket to 12.0.2 (#186, #205).
+
 #### 4.0.0 - 13.12.2026
 
 - Target .NET 10 and netstandard2.0

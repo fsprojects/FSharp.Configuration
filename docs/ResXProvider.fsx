@@ -1,55 +1,40 @@
 (**
-ResXProvider
-============================
+# ResXProvider
 
-This tutorial shows the use of the ResX type provider. 
-It allows typed access to .resx files.
+`ResXProvider` exposes typed properties for resources embedded in a compiled assembly.
 
-The provider reads resources embedded in a compiled assembly, so use it in a compiled project.
-It is not supported directly in F# scripts, see [below](#Using-resources-from-F-scripts).
+## Read resources from a compiled project
 
-Create a resource file in Visual Studio like:
+1. Add the `FSharp.Configuration` NuGet package to an SDK-style F# class library.
+2. Add [`Resource1.resx`](Resource1.resx) next to the project file. It defines a string named `Greetings`. The SDK embeds `.resx` files by default.
+3. Add a source file to the project and declare the provided type:
 
-![alt text](img/Resource1.png "Resources")
+```fsharp
+module MyLibrary.Resources
 
-Add `Resource1.resx` to your project folder and reference the `FSharp.Configuration` package.
-SDK-style projects embed .resx files automatically. Then declare the type in a source file:
+open FSharp.Configuration
 
-    [lang=fsharp]
-    module MyLibrary.Resources
+type Resource1 = ResXProvider<"Resource1.resx">
+```
 
-    open FSharp.Configuration
+Reference that library from your application and read the generated property:
 
-    // Let the type provider do its work
-    type Resource1 = ResXProvider<file="Resource1.resx">
+```fsharp
+printfn "%s" MyLibrary.Resources.Resource1.Greetings // Hello World!
+```
 
-The provider is generative, so it has to be used through a type alias as above;
-`ResXProvider<"Resource1.resx">.Greetings` does not compile. The properties read the resources
-of the assembly that declares the alias, even when they are accessed from another assembly.
+Starting with 4.1.0, `ResXProvider` is generative. Use a named alias as shown above; accessing `ResXProvider<"Resource1.resx">.Greetings` directly does not compile. The property reads resources from the assembly that defines the alias, even when called from another assembly.
 
-Now you have typed access to .resx files:
+## Read compiled resources from an F# script
 
-![alt text](img/ResXProvider.png "Intellisense for .resx files")
+Scripts do not embed resources. If you declare the provided type in a script, reading its properties throws `NotSupportedException`.
 
-Reading from the resx file
---------------------------
+Build the library in Release, then put the script next to the library project. This example assumes the library is named `MyLibrary` and targets `net10.0`. Use the same package version in the script and the library.
 
-    [lang=fsharp]
-    printfn "%s" Resource1.Greetings
-    // Hello World!
+```fsharp
+#r "nuget: FSharp.Configuration"
+#r "bin/Release/net10.0/MyLibrary.dll"
 
-Using resources from F# scripts
--------------------------------
-
-A script has no embedded resources. Declaring `ResXProvider` in a script shows the properties in the editor,
-but reading them throws a `NotSupportedException`.
-
-Declare the type in a compiled project as above, then reference the built DLL from the script:
-
-    [lang=fsharp]
-    #r "nuget: FSharp.Configuration"
-    #r "bin/Release/net10.0/MyLibrary.dll"
-
-    printfn "%s" MyLibrary.Resources.Resource1.Greetings
-    // Hello World!
+printfn "%s" MyLibrary.Resources.Resource1.Greetings // Hello World!
+```
 *)

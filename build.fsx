@@ -154,7 +154,7 @@ Target.create "CheckFormat" (fun _ ->
 
 Target.create "GenerateDocs" (fun _ ->
     Shell.cleanDir ".fsdocs"
-    DotNet.exec id "fsdocs" "build --clean" |> ignore)
+    dotnet id "fsdocs" "build --clean --strict --eval")
 
 Target.create "ReleaseDocs" (fun _ ->
     Git.Repository.clone "" cloneUrl "temp/gh-pages"
@@ -203,6 +203,10 @@ Target.create "All" ignore
 ==> "PublishNuget"
 ==> "Release"
 
-"GenerateDocs" ==> "VerifyRelease" ==> "ReleaseDocs" ==> "Release"
+"Build"
+==> "GenerateDocs"
+==> "VerifyRelease"
+==> "ReleaseDocs"
+==> "Release"
 
 Target.runOrDefault "All"

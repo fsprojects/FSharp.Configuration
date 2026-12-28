@@ -1,84 +1,59 @@
-(*** hide ***)
-#I "../src/FSharp.Configuration.Runtime/bin/Release/netstandard2.0"
-
 (**
-AppSettingsProvider
-============================
+# AppSettingsProvider
 
-This tutorial shows the use of the AppSettings type provider. 
-It allows to access app.config files in a strongly typed way.
+`AppSettings` provides typed access to the `<appSettings>` and `<connectionStrings>` sections of a .NET XML configuration file.
 
-Using App.Settings from F# scripts
-----------------------------------
+## Read settings in an F# script
 
-Create a config file called `app.config` like this:
+Save this as [`app.config`](app.config) next to your script:
 
-    [lang=xml]
-    <?xml version="1.0" encoding="utf-8" ?>
-    <configuration>
-      <appSettings>
-        <add key="test2" value="Some Test Value 5"/>
-        <add key="TestInt" value="102"/>
-        <add key="TestBool" value="True"/>
-        <add key="TestDouble" value="10.01"/>
-        <add key="TestDateTime" value="2014-05-18 11:14:28Z"/>
-        <add key="TestTimeSpan" value="00:12:30"/>
-        <add key="TestUri" value="http://fsharp.org" />
-        <add key="TestGuid" value="{7B7EB384-FEBA-4409-B560-66FF63F1E8D0}"/>
-      </appSettings>
-      <connectionStrings>
-        <add name="Test" connectionString="Server=.;Database=SomeDatabase;Integrated Security=true"/>
-      </connectionStrings>
-    </configuration>
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <appSettings>
+    <add key="Test2" value="Some Test Value 5" />
+    <add key="TestInt" value="102" />
+  </appSettings>
+  <connectionStrings>
+    <add name="Test" connectionString="Server=.;Database=SomeDatabase;Integrated Security=true" />
+  </connectionStrings>
+</configuration>
+```
 
-Reference the type provider assembly and configure it to use your app.settings file:
+Start your script with this package reference. In a compiled project, add the NuGet package instead.
 
+```fsharp
+#r "nuget: FSharp.Configuration"
+```
 *)
 
+(*** hide ***)
+#I "../src/FSharp.Configuration.Runtime/bin/Release/netstandard2.0"
 #r "FSharp.Configuration.Runtime.dll"
 #r "System.Configuration.dll"
 
+(**
+Then select the file you want to read and access its typed settings:
+*)
+
+open System.IO
 open FSharp.Configuration
 
 type Settings = AppSettings<"app.config">
 
-(**
+let configPath = Path.Combine(__SOURCE_DIRECTORY__, "app.config")
+Settings.SelectExecutableFile configPath
 
-Now you have typed access to your app.config files:
-
-![alt text](img/AppSettingsProvider.png "Intellisense for the App.Settings")
-
-Reading and writing from the config
------------------------------------
-
-*)
-
-// read a value from the config
-Settings.Test2
-// [fsi:val it : string = "Some Test Value 5"]
-
-// inspect the design-time sample file name
-Settings.ConfigFileName
-// [fsi:val it : string = "C:\Code\FSharp.Configuration\docs\content\app.config"]
-
-// read a connection string from the config
-Settings.ConnectionStrings.Test
-// [fsi:val it : string = "Server=.;Database=SomeDatabase;Integrated Security=true"]
+printfn "%s" Settings.Test2
+printfn "%d" Settings.TestInt
+printfn "%s" Settings.ConnectionStrings.Test
 
 (**
+## Design-time sample vs. runtime file
 
-Using AppSettingsProvider in *.fsx-script
------------------------------------------
+The file passed to `AppSettings<...>` is the design-time sample. It determines which properties are available and their types. `Settings.ConfigFileName` reports its resolved path, not necessarily the file you are reading at runtime.
 
-The file supplied to `AppSettings` determines the available properties and their types at design time.
-`ConfigFileName` reports that sample file's resolved path, not necessarily the file used at runtime.
+At runtime the provider defaults to the current process's configuration, not the sample file. This is why the script explicitly selects `app.config`. `SelectExecutableFile` accepts an existing executable or `.config` path. If the selected path does not exist, the provider falls back to the current process's configuration.
 
-At runtime, settings are read from the current executable's configuration by default. To read or
-modify another application's configuration, call `SelectExecutableFile` with the executable path
-or the path to its `.config` file. The selected file must exist; otherwise the current executable's
-configuration is used. Selecting a file does not change `ConfigFileName` or the generated properties.
+Assigning to a provided setting or connection string saves the change to the selected runtime configuration immediately. Use a copy of the file when experimenting with writes.
 *)
-
-let path = System.IO.Path.Combine [| __SOURCE_DIRECTORY__; "bin"; "myProject.exe" |]
-Settings.SelectExecutableFile path
-Settings.Test2

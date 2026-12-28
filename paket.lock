@@ -26,7 +26,7 @@ NUGET
     System.Security.Cryptography.ProtectedData (11.0.1) - restriction: || (&& (< net462) (>= netstandard2.0)) (>= net8.0)
       System.Memory (>= 4.6.3) - restriction: && (< net10.0) (< net462) (>= netstandard2.0)
     System.Security.Principal.Windows (5.0) - restriction: || (&& (< net10.0) (>= net8.0)) (&& (>= net462) (>= net8.0))
-    YamlDotNet (18.1.1)
+    YamlDotNet (18.1.2)
 GITHUB
   remote: fsprojects/FSharp.TypeProviders.SDK
     src/ProvidedTypes.fs (da1c09de3cd579082518703dd582acba7d7e83e8)
