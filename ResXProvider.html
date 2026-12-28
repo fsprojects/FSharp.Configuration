@@ -1,98 +1,204 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <title>The ResX type provider
-</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Type providers for the configuration of .NET projects.">
-    <meta name="author" content="FSProjects team">
+<html lang="en" data-root="/FSharp.Configuration/">
+<head>
+    <meta charset="UTF-8">
+    <meta content="IE=edge" http-equiv="X-UA-Compatible">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <meta content="Steffen Forkmann; Sergey Tihon; Daniel Mohl; Tomas Petricek; Ryan Riley; Mauricio Scheffer; Phil Trelford; Vasily Kirichenko; Reed Copsey, Jr." name="author">
+    <!-- Opengraph properties (https://ogp.me/) -->
+    <meta property="og:site_name" content="FSharp.Configuration">
+    <meta property="og:title" content="ResXProvider
+" />
+    <meta property="og:url" content="/FSharp.Configuration/ResXProvider.html">
+    <meta property="og:type" content="website" />
+    <!-- Twitter cards (https://developer.twitter.com/en/docs/twitter-for-websites/cards/overview/summary-card-with-large-image) -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="/FSharp.Configuration/">
+    <meta name="twitter:title" content="ResXProvider
+">
+    
+    <title>ResXProvider
+ | FSharp.Configuration</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect">
+    <link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code&display=swap" rel="stylesheet">
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <link href="/FSharp.Configuration/img/logo.png" rel="icon" sizes="32x32" type="image/png"/>
+    <script type="application/javascript" src="/FSharp.Configuration/content/fsdocs-theme-set-dark.js"></script>
+    <script type="application/javascript" src="/FSharp.Configuration/content/fsdocs-details-set-expanded.js"></script>
+    <link href="/FSharp.Configuration/content/fsdocs-default.css" rel="stylesheet" type="text/css"/>
+    <link href="/FSharp.Configuration/content/fsdocs-theme.css" rel="stylesheet" type="text/css"/>
+    
+    
+</head>
+<body class="content">
+<header>
+    <div class="start">
+        <div id="menu-toggle">
+            <iconify-icon class="icon closed" height="22" icon="eva:menu-fill" width="22"></iconify-icon>
+            <iconify-icon class="icon open" height="22" icon="mi:close" width="22"></iconify-icon>
+            <input type="checkbox" name="mobile-menu" />
+            <ul class="menu">
+                <li class="nav-header">Links</li>
+                <li class="license-menu-item builtin-menu-item nav-item"><a class="nav-link" href="https://github.com/fsprojects/FSharp.Configuration/blob/master/LICENSE.txt">License</a>
+                </li>
+                <li class="release-notes-menu-item builtin-menu-item nav-item"><a class="nav-link"
+                                        href="https://github.com/fsprojects/FSharp.Configuration/blob/master/RELEASE_NOTES.md">Release
+                    Notes</a></li>
+                <li class="repository-menu-item builtin-menu-item nav-item"><a class="nav-link" href="https://github.com/fsprojects/FSharp.Configuration/">Source
+                    Repository</a></li>
+                <li class="nav-header">
+  Documentation
+</li>             
+<li class="nav-item ">
+  <a class="nav-link" href="/FSharp.Configuration/IniTypeProvider.html">
+    IniTypeProvider
 
-    <script src="https://code.jquery.com/jquery-1.8.0.js"></script>
-    <script src="https://code.jquery.com/ui/1.8.23/jquery-ui.js"></script>
-    <script src="https://netdna.bootstrapcdn.com/twitter-bootstrap/2.2.1/js/bootstrap.min.js"></script>
-    <link href="https://netdna.bootstrapcdn.com/twitter-bootstrap/2.2.1/css/bootstrap-combined.min.css" rel="stylesheet">
+  </a>
+</li>             
+<li class="nav-item ">
+  <a class="nav-link" href="/FSharp.Configuration/YamlConfigProvider.html">
+    YamlConfigProvider
 
-    <link type="text/css" rel="stylesheet" href="./content/style.css" />
-    <script type="text/javascript" src="./content/tips.js"></script>
-    <!-- HTML5 shim, for IE6-8 support of HTML5 elements -->
-    <!--[if lt IE 9]>
-      <script src="https://html5shim.googlecode.com/svn/trunk/html5.js"></script>
-    <![endif]-->
-  </head>
-  <body>
-    <div class="container">
-      <div class="masthead">
-        <ul class="nav nav-pills pull-right">
-          <li><a href="http://fsharp.org">fsharp.org</a></li>
-          <li><a href="http://github.com/fsprojects/FSharp.Configuration">github page</a></li>
-        </ul>
-        <h3 class="muted"><a href="./index.html">FSharp.Configuration</a></h3>
-      </div>
-      <hr />
-      <div class="row">
-        <div class="span9" id="main">
-          
-<h1><a name="The-ResX-type-provider" class="anchor" href="#The-ResX-type-provider">The ResX type provider</a></h1>
-<p>This tutorial shows the use of the ResX type provider.
-It allows typed access to .resx files.</p>
-<p>Create a resource file in Visual Studio like:</p>
-<p><img src="img/Resource1.png" alt="alt text" title="Resources" /></p>
-<p>Reference the type provider assembly and configure it to use your Resource1.resx file:</p>
-<table class="pre"><tr><td class="lines"><pre class="fssnip"><span class="l">1: </span>
-<span class="l">2: </span>
-<span class="l">3: </span>
-<span class="l">4: </span>
-<span class="l">5: </span>
-<span class="l">6: </span>
-</pre></td>
-<td class="snippet"><pre class="fssnip highlighted"><code lang="fsharp"><span class="c">// reference the type provider dll</span>
-<span class="prep">#r</span> <span class="s">&quot;FSharp.Configuration.dll&quot;</span>
-<span class="k">open</span> <span onmouseout="hideTip(event, 'fs1', 1)" onmouseover="showTip(event, 'fs1', 1)" class="i">FSharp</span><span class="o">.</span><span onmouseout="hideTip(event, 'fs2', 2)" onmouseover="showTip(event, 'fs2', 2)" class="i">Configuration</span>
+  </a>
+</li>             
+<li class="nav-item ">
+  <a class="nav-link" href="/FSharp.Configuration/AppSettingsProvider.html">
+    AppSettingsProvider
 
-<span class="c">// Let the type provider do it&#39;s work</span>
-<span class="k">type</span> <span onmouseout="hideTip(event, 'fs3', 3)" onmouseover="showTip(event, 'fs3', 3)" class="t">Resource1</span> <span class="o">=</span> <span onmouseout="hideTip(event, 'fs4', 4)" onmouseover="showTip(event, 'fs4', 4)" class="t">ResXProvider</span><span class="o">&lt;</span><span class="i">file</span><span class="o">=</span><span class="s">&quot;Resource1.resx&quot;</span><span class="o">&gt;</span>
-</code></pre></td>
-</tr>
-</table>
-<p>Now you have typed access to .resx files:</p>
-<p><img src="img/ResXProvider.png" alt="alt text" title="Intellisense for .resx files" /></p>
-<h2><a name="Reading-from-the-resx-file" class="anchor" href="#Reading-from-the-resx-file">Reading from the resx file</a></h2>
-<table class="pre"><tr><td class="lines"><pre class="fssnip"><span class="l">1: </span>
-<span class="l">2: </span>
-</pre></td>
-<td class="snippet"><pre class="fssnip highlighted"><code lang="fsharp"><span onmouseout="hideTip(event, 'fs3', 5)" onmouseover="showTip(event, 'fs3', 5)" class="t">Resource1</span><span class="o">.</span><span onmouseout="hideTip(event, 'fs5', 6)" onmouseover="showTip(event, 'fs5', 6)" class="i">Greetings</span>
-<span class="fsi">val it : string = &quot;Hello World!&quot;</span>
-</code></pre></td>
-</tr>
-</table>
+  </a>
+</li>             
+<li class="nav-item active">
+  <a class="nav-link" href="/FSharp.Configuration/ResXProvider.html">
+    ResXProvider
 
-<div class="tip" id="fs1">Multiple items<br />namespace FSharp<br /><br />--------------------<br />namespace Microsoft.FSharp</div>
-<div class="tip" id="fs2">namespace FSharp.Configuration</div>
-<div class="tip" id="fs3">type Resource1 = ResXProvider&lt;...&gt;<br /><br />Full name: ResXProvider.Resource1</div>
-<div class="tip" id="fs4">Multiple items<br />module ResXProvider<br /><br />from FSharp.Configuration<br /><br />--------------------<br />type ResXProvider<br /><br />Full name: FSharp.Configuration.ResXProvider</div>
-<div class="tip" id="fs5">property ResXProvider&lt;...&gt;.Greetings: string<br /><em><br /><br />Greetings</em></div>
-
+  </a>
+</li>
+                
+            </ul>
         </div>
-        <div class="span3">
-          <img src="./img/logo.png" alt="FSharp.Configuration" style="width:150px;margin:10px" />
-          <ul class="nav nav-list" id="menu" style="margin-top: 20px;">
-            <li class="nav-header">FSharp.Configuration</li>
-            <li><a href="./index.html">Home page</a></li>
-            <li class="divider"></li>
-            <li><a href="https://www.nuget.org/packages/FSharp.Configuration">Get Library via NuGet</a></li>
-            <li><a href="http://github.com/fsprojects/FSharp.Configuration">Source Code on GitHub</a></li>
-            <li><a href="./license.html">License</a></li>
-            <li><a href="./release-notes.html">Release Notes</a></li>
-            
-            <li class="nav-header">Getting started</li>
-            <li><a href="./AppSettingsProvider.html">AppSettingsProvider</a></li>
-            <li><a href="./ResXProvider.html">ResXProvider</a></li>
-            <li><a href="./YamlConfigProvider.html">YamlConfigProvider</a></li>
-            <li><a href="./IniTypeProvider.html">IniTypeProvider</a></li>
-        </div>
-      </div>
+        <a href="/FSharp.Configuration/">
+            <img alt="Logo" src="/FSharp.Configuration/img/logo.png">
+            <strong>FSharp.Configuration</strong>
+        </a>
     </div>
-    <a href="http://github.com/fsprojects/FSharp.Configuration"><img style="position: absolute; top: 0; right: 0; border: 0;" src="https://s3.amazonaws.com/github/ribbons/forkme_right_gray_6d6d6d.png" alt="Fork me on GitHub"></a>
-  </body>
-  </html>
+    <div class="end">
+        <a href="https://github.com/fsprojects/FSharp.Configuration/" target="_blank">
+            <iconify-icon icon="uil:github" width="26" height="26"></iconify-icon>
+        </a>
+        <iconify-icon id="search-btn" icon="carbon:search" class="search" width="24" height="24"></iconify-icon>
+        <fsdocs-theme-toggle></fsdocs-theme-toggle>
+    </div>
+</header>
+<aside id="fsdocs-main-menu">
+    <ul class="menu">
+        <li class="nav-header">Links</li>
+        <li class="license-menu-item builtin-menu-item nav-item"><a class="nav-link" href="https://github.com/fsprojects/FSharp.Configuration/blob/master/LICENSE.txt">License</a>
+        </li>
+        <li class="release-notes-menu-item builtin-menu-item nav-item"><a class="nav-link"
+                                href="https://github.com/fsprojects/FSharp.Configuration/blob/master/RELEASE_NOTES.md">Release
+            Notes</a></li>
+        <li class="repository-menu-item builtin-menu-item nav-item"><a class="nav-link" href="https://github.com/fsprojects/FSharp.Configuration/">Source
+            Repository</a></li>
+        <li class="nav-header">
+  Documentation
+</li>             
+<li class="nav-item ">
+  <a class="nav-link" href="/FSharp.Configuration/IniTypeProvider.html">
+    IniTypeProvider
+
+  </a>
+</li>             
+<li class="nav-item ">
+  <a class="nav-link" href="/FSharp.Configuration/YamlConfigProvider.html">
+    YamlConfigProvider
+
+  </a>
+</li>             
+<li class="nav-item ">
+  <a class="nav-link" href="/FSharp.Configuration/AppSettingsProvider.html">
+    AppSettingsProvider
+
+  </a>
+</li>             
+<li class="nav-item active">
+  <a class="nav-link" href="/FSharp.Configuration/ResXProvider.html">
+    ResXProvider
+
+  </a>
+</li>
+        
+    </ul>
+</aside>
+<main>
+    <div id="content">
+        <h1><a name="ResXProvider" class="anchor" href="#ResXProvider">ResXProvider</a></h1>
+<p><code>ResXProvider</code> exposes typed properties for resources embedded in a compiled assembly.</p>
+<h2><a name="Read-resources-from-a-compiled-project" class="anchor" href="#Read-resources-from-a-compiled-project">Read resources from a compiled project</a></h2>
+<ol>
+<li>Add the <code>FSharp.Configuration</code> NuGet package to an SDK-style F# class library.</li>
+<li>Add <a href="Resource1.resx"><code>Resource1.resx</code></a> next to the project file. It defines a string named <code>Greetings</code>. The SDK embeds <code>.resx</code> files by default.</li>
+<li>Add a source file to the project and declare the provided type:</li>
+</ol>
+<pre class="fssnip highlighted"><code lang="fsharp"><span class="k">module</span> <span class="m">MyLibrary</span><span class="pn">.</span><span class="id">Resources</span>
+
+<span class="k">open</span> <span data-fsdocs-tip="fs1" data-fsdocs-tip-unique="1" class="id">FSharp</span><span class="pn">.</span><span data-fsdocs-tip="fs2" data-fsdocs-tip-unique="2" class="id">Configuration</span>
+
+<span class="k">type</span> <span data-fsdocs-tip="fs3" data-fsdocs-tip-unique="3" class="rt">Resource1</span> <span class="o">=</span> <span class="id">ResXProvider</span><span class="pn">&lt;</span><span class="s">&quot;Resource1.resx&quot;</span><span class="pn">&gt;</span>
+</code></pre>
+<p>Reference that library from your application and read the generated property:</p>
+<pre class="fssnip highlighted"><code lang="fsharp"><span data-fsdocs-tip="fs4" data-fsdocs-tip-unique="4" class="fn">printfn</span> <span class="s">&quot;</span><span class="pf">%s</span><span class="s">&quot;</span> <span class="id">MyLibrary</span><span class="pn">.</span><span class="id">Resources</span><span class="pn">.</span><span class="id">Resource1</span><span class="pn">.</span><span class="id">Greetings</span> <span class="c">// Hello World!</span>
+</code></pre>
+<p>Starting with 4.1.0, <code>ResXProvider</code> is generative. Use a named alias as shown above; accessing <code>ResXProvider&lt;"Resource1.resx"&gt;.Greetings</code> directly does not compile. The property reads resources from the assembly that defines the alias, even when called from another assembly.</p>
+<h2><a name="Read-compiled-resources-from-an-F-script" class="anchor" href="#Read-compiled-resources-from-an-F-script">Read compiled resources from an F# script</a></h2>
+<p>Scripts do not embed resources. If you declare the provided type in a script, reading its properties throws <code>NotSupportedException</code>.</p>
+<p>Build the library in Release, then put the script next to the library project. This example assumes the library is named <code>MyLibrary</code> and targets <code>net10.0</code>. Use the same package version in the script and the library.</p>
+<pre class="fssnip highlighted"><code lang="fsharp"><span class="pp">#r</span> <span class="s">&quot;nuget: FSharp.Configuration&quot;</span>
+<span class="pp">#r</span> <span class="s">&quot;bin/Release/net10.0/MyLibrary.dll&quot;</span>
+
+<span data-fsdocs-tip="fs4" data-fsdocs-tip-unique="5" class="fn">printfn</span> <span class="s">&quot;</span><span class="pf">%s</span><span class="s">&quot;</span> <span class="id">MyLibrary</span><span class="pn">.</span><span class="id">Resources</span><span class="pn">.</span><span class="id">Resource1</span><span class="pn">.</span><span class="id">Greetings</span> <span class="c">// Hello World!</span>
+</code></pre>
+
+        <div popover class="fsdocs-tip" id="fs1">Multiple items<br />namespace FSharp<br /><br />--------------------<br />namespace Microsoft.FSharp</div>
+<div popover class="fsdocs-tip" id="fs2">namespace FSharp.Configuration</div>
+<div popover class="fsdocs-tip" id="fs3">type Resource1 = obj</div>
+<div popover class="fsdocs-tip" id="fs4">val printfn: format: Printf.TextWriterFormat&lt;&#39;T&gt; -&gt; &#39;T</div>
+
+    </div>
+</main>
+<aside id="fsdocs-page-menu">
+    <p id="on-this-page">On this page</p>
+    <ul>
+  <li class="level-1">
+    <a href="#ResXProvider">
+      ResXProvider
+    </a>
+  </li>
+  <li class="level-2">
+    <a href="#Read-resources-from-a-compiled-project">
+      Read resources from a compiled project
+    </a>
+  </li>
+  <li class="level-2">
+    <a href="#Read-compiled-resources-from-an-F-script">
+      Read compiled resources from an F# script
+    </a>
+  </li>
+</ul>
+</aside>
+<dialog>
+    <input type="search" placeholder="Search docs" />
+    <div class="results">
+        <ul></ul>
+        <p class="empty">Type something to start searching.</p>
+    </div>
+</dialog>
+<script type="module" src="/FSharp.Configuration/content/fsdocs-tips.js"></script>
+<script type="module" src="/FSharp.Configuration/content/fsdocs-theme-toggle.js"></script>
+<script type="module" src="/FSharp.Configuration/content/fsdocs-details-toggle.js"></script>
+<script type="module" src="/FSharp.Configuration/content/fsdocs-theme.js"></script>
+<script type="module" src="/FSharp.Configuration/content/fsdocs-search.js"></script>
+<script type="module" src="/FSharp.Configuration/content/fsdocs-copy-button.js"></script>
+
+</body>
+</html>

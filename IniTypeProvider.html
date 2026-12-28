@@ -1,121 +1,208 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <title>The Ini type provider
-</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Type providers for the configuration of .NET projects.">
-    <meta name="author" content="FSProjects team">
+<html lang="en" data-root="/FSharp.Configuration/">
+<head>
+    <meta charset="UTF-8">
+    <meta content="IE=edge" http-equiv="X-UA-Compatible">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <meta content="Steffen Forkmann; Sergey Tihon; Daniel Mohl; Tomas Petricek; Ryan Riley; Mauricio Scheffer; Phil Trelford; Vasily Kirichenko; Reed Copsey, Jr." name="author">
+    <!-- Opengraph properties (https://ogp.me/) -->
+    <meta property="og:site_name" content="FSharp.Configuration">
+    <meta property="og:title" content="IniTypeProvider
+" />
+    <meta property="og:url" content="/FSharp.Configuration/IniTypeProvider.html">
+    <meta property="og:type" content="website" />
+    <!-- Twitter cards (https://developer.twitter.com/en/docs/twitter-for-websites/cards/overview/summary-card-with-large-image) -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="/FSharp.Configuration/">
+    <meta name="twitter:title" content="IniTypeProvider
+">
+    
+    <title>IniTypeProvider
+ | FSharp.Configuration</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect">
+    <link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code&display=swap" rel="stylesheet">
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <link href="/FSharp.Configuration/img/logo.png" rel="icon" sizes="32x32" type="image/png"/>
+    <script type="application/javascript" src="/FSharp.Configuration/content/fsdocs-theme-set-dark.js"></script>
+    <script type="application/javascript" src="/FSharp.Configuration/content/fsdocs-details-set-expanded.js"></script>
+    <link href="/FSharp.Configuration/content/fsdocs-default.css" rel="stylesheet" type="text/css"/>
+    <link href="/FSharp.Configuration/content/fsdocs-theme.css" rel="stylesheet" type="text/css"/>
+    
+    
+</head>
+<body class="content">
+<header>
+    <div class="start">
+        <div id="menu-toggle">
+            <iconify-icon class="icon closed" height="22" icon="eva:menu-fill" width="22"></iconify-icon>
+            <iconify-icon class="icon open" height="22" icon="mi:close" width="22"></iconify-icon>
+            <input type="checkbox" name="mobile-menu" />
+            <ul class="menu">
+                <li class="nav-header">Links</li>
+                <li class="license-menu-item builtin-menu-item nav-item"><a class="nav-link" href="https://github.com/fsprojects/FSharp.Configuration/blob/master/LICENSE.txt">License</a>
+                </li>
+                <li class="release-notes-menu-item builtin-menu-item nav-item"><a class="nav-link"
+                                        href="https://github.com/fsprojects/FSharp.Configuration/blob/master/RELEASE_NOTES.md">Release
+                    Notes</a></li>
+                <li class="repository-menu-item builtin-menu-item nav-item"><a class="nav-link" href="https://github.com/fsprojects/FSharp.Configuration/">Source
+                    Repository</a></li>
+                <li class="nav-header">
+  Documentation
+</li>             
+<li class="nav-item active">
+  <a class="nav-link" href="/FSharp.Configuration/IniTypeProvider.html">
+    IniTypeProvider
 
-    <script src="https://code.jquery.com/jquery-1.8.0.js"></script>
-    <script src="https://code.jquery.com/ui/1.8.23/jquery-ui.js"></script>
-    <script src="https://netdna.bootstrapcdn.com/twitter-bootstrap/2.2.1/js/bootstrap.min.js"></script>
-    <link href="https://netdna.bootstrapcdn.com/twitter-bootstrap/2.2.1/css/bootstrap-combined.min.css" rel="stylesheet">
+  </a>
+</li>             
+<li class="nav-item ">
+  <a class="nav-link" href="/FSharp.Configuration/YamlConfigProvider.html">
+    YamlConfigProvider
 
-    <link type="text/css" rel="stylesheet" href="./content/style.css" />
-    <script type="text/javascript" src="./content/tips.js"></script>
-    <!-- HTML5 shim, for IE6-8 support of HTML5 elements -->
-    <!--[if lt IE 9]>
-      <script src="https://html5shim.googlecode.com/svn/trunk/html5.js"></script>
-    <![endif]-->
-  </head>
-  <body>
-    <div class="container">
-      <div class="masthead">
-        <ul class="nav nav-pills pull-right">
-          <li><a href="http://fsharp.org">fsharp.org</a></li>
-          <li><a href="http://github.com/fsprojects/FSharp.Configuration">github page</a></li>
-        </ul>
-        <h3 class="muted"><a href="./index.html">FSharp.Configuration</a></h3>
-      </div>
-      <hr />
-      <div class="row">
-        <div class="span9" id="main">
-          
-<h1><a name="The-Ini-type-provider" class="anchor" href="#The-Ini-type-provider">The Ini type provider</a></h1>
-<p>This tutorial shows the use of the Ini type provider.</p>
-<h2><a name="Using-Ini-type-provider-from-F-scripts" class="anchor" href="#Using-Ini-type-provider-from-F-scripts">Using Ini type provider from F# scripts</a></h2>
-<p>Create a <code>Sample.ini</code> file like this:</p>
-<table class="pre"><tr><td class="lines"><pre class="fssnip"><span class="l"> 1: </span>
-<span class="l"> 2: </span>
-<span class="l"> 3: </span>
-<span class="l"> 4: </span>
-<span class="l"> 5: </span>
-<span class="l"> 6: </span>
-<span class="l"> 7: </span>
-<span class="l"> 8: </span>
-<span class="l"> 9: </span>
-<span class="l">10: </span>
-<span class="l">11: </span>
-<span class="l">12: </span>
-</pre></td>
-<td class="snippet"><pre class="fssnip"><code lang="ini">[Section1]
+  </a>
+</li>             
+<li class="nav-item ">
+  <a class="nav-link" href="/FSharp.Configuration/AppSettingsProvider.html">
+    AppSettingsProvider
+
+  </a>
+</li>             
+<li class="nav-item ">
+  <a class="nav-link" href="/FSharp.Configuration/ResXProvider.html">
+    ResXProvider
+
+  </a>
+</li>
+                
+            </ul>
+        </div>
+        <a href="/FSharp.Configuration/">
+            <img alt="Logo" src="/FSharp.Configuration/img/logo.png">
+            <strong>FSharp.Configuration</strong>
+        </a>
+    </div>
+    <div class="end">
+        <a href="https://github.com/fsprojects/FSharp.Configuration/" target="_blank">
+            <iconify-icon icon="uil:github" width="26" height="26"></iconify-icon>
+        </a>
+        <iconify-icon id="search-btn" icon="carbon:search" class="search" width="24" height="24"></iconify-icon>
+        <fsdocs-theme-toggle></fsdocs-theme-toggle>
+    </div>
+</header>
+<aside id="fsdocs-main-menu">
+    <ul class="menu">
+        <li class="nav-header">Links</li>
+        <li class="license-menu-item builtin-menu-item nav-item"><a class="nav-link" href="https://github.com/fsprojects/FSharp.Configuration/blob/master/LICENSE.txt">License</a>
+        </li>
+        <li class="release-notes-menu-item builtin-menu-item nav-item"><a class="nav-link"
+                                href="https://github.com/fsprojects/FSharp.Configuration/blob/master/RELEASE_NOTES.md">Release
+            Notes</a></li>
+        <li class="repository-menu-item builtin-menu-item nav-item"><a class="nav-link" href="https://github.com/fsprojects/FSharp.Configuration/">Source
+            Repository</a></li>
+        <li class="nav-header">
+  Documentation
+</li>             
+<li class="nav-item active">
+  <a class="nav-link" href="/FSharp.Configuration/IniTypeProvider.html">
+    IniTypeProvider
+
+  </a>
+</li>             
+<li class="nav-item ">
+  <a class="nav-link" href="/FSharp.Configuration/YamlConfigProvider.html">
+    YamlConfigProvider
+
+  </a>
+</li>             
+<li class="nav-item ">
+  <a class="nav-link" href="/FSharp.Configuration/AppSettingsProvider.html">
+    AppSettingsProvider
+
+  </a>
+</li>             
+<li class="nav-item ">
+  <a class="nav-link" href="/FSharp.Configuration/ResXProvider.html">
+    ResXProvider
+
+  </a>
+</li>
+        
+    </ul>
+</aside>
+<main>
+    <div id="content">
+        <h1><a name="IniTypeProvider" class="anchor" href="#IniTypeProvider">IniTypeProvider</a></h1>
+<p><code>IniFile</code> exposes INI sections and keys as read-only properties. The sample file determines the available properties and their types: integers, booleans, floating-point numbers, or strings.</p>
+<p>Save this as <a href="Sample.ini"><code>Sample.ini</code></a> next to your script:</p>
+<table class="pre"><tr><td class="snippet"><pre class="fssnip"><code lang="ini">[Section1]
 intSetting = 2
 stringSetting = stringValue
-; you are free to add comments like this. They are only valid if they begin a new line
+
 [Section2]
-; float settings are also supported
+; Comments go on their own line.
 floatSetting = 1.23
 boolSetting = true
-anotherBoolSetting = False
-; settings with no value are OK
 emptySetting =
-stringWithSemiColonValue = DataSource=foo@bar;UserName=blah 
+connection = DataSource=example;UserName=sample
 </code></pre></td></tr></table>
-<p>Reference the type provider assembly and configure it to use your ini file:</p>
-<table class="pre"><tr><td class="lines"><pre class="fssnip"><span class="l"> 1: </span>
-<span class="l"> 2: </span>
-<span class="l"> 3: </span>
-<span class="l"> 4: </span>
-<span class="l"> 5: </span>
-<span class="l"> 6: </span>
-<span class="l"> 7: </span>
-<span class="l"> 8: </span>
-<span class="l"> 9: </span>
-<span class="l">10: </span>
-<span class="l">11: </span>
-</pre></td>
-<td class="snippet"><pre class="fssnip highlighted"><code lang="fsharp"><span class="prep">#r</span> <span class="s">&quot;FSharp.Configuration.dll&quot;</span>
-<span class="k">open</span> <span onmouseout="hideTip(event, 'fs1', 1)" onmouseover="showTip(event, 'fs1', 1)" class="i">FSharp</span><span class="o">.</span><span onmouseout="hideTip(event, 'fs2', 2)" onmouseover="showTip(event, 'fs2', 2)" class="i">Configuration</span>
+<p>A semicolon after a value is part of that value, not the start of an inline comment. An empty value is an empty string.</p>
+<p>Start your F# script with this package reference. In a compiled project, add the NuGet package instead.</p>
+<pre class="fssnip highlighted"><code lang="fsharp"><span class="pp">#r</span> <span class="s">&quot;nuget: FSharp.Configuration&quot;</span>
+</code></pre>
+<p>Use the section and key names to read the values:</p>
+<pre class="fssnip highlighted"><code lang="fsharp"><span class="k">open</span> <span data-fsdocs-tip="fs1" data-fsdocs-tip-unique="1" class="id">FSharp</span><span class="pn">.</span><span data-fsdocs-tip="fs2" data-fsdocs-tip-unique="2" class="id">Configuration</span>
 
-<span class="c">// Let the type provider do it&#39;s work</span>
-<span class="k">type</span> <span onmouseout="hideTip(event, 'fs3', 3)" onmouseover="showTip(event, 'fs3', 3)" class="t">IniFileType</span> <span class="o">=</span> <span onmouseout="hideTip(event, 'fs4', 4)" onmouseover="showTip(event, 'fs4', 4)" class="t">IniFile</span><span class="o">&lt;</span><span class="s">&quot;Sample.ini &quot;</span><span class="o">&gt;</span>
+<span class="k">type</span> <span data-fsdocs-tip="fs3" data-fsdocs-tip-unique="3" class="rt">Settings</span> <span class="o">=</span> <span data-fsdocs-tip="fs4" data-fsdocs-tip-unique="4" class="rt">IniFile</span><span class="pn">&lt;</span><span class="s">&quot;Sample.ini&quot;</span><span class="pn">&gt;</span>
 
-<span class="c">// read a value from the config</span>
-<span onmouseout="hideTip(event, 'fs3', 5)" onmouseover="showTip(event, 'fs3', 5)" class="i">IniFileType</span><span class="o">.</span><span class="i">Section1</span><span class="o">.</span><span class="i">intSetting</span>
+<span data-fsdocs-tip="fs5" data-fsdocs-tip-unique="5" class="fn">printfn</span> <span class="s">&quot;</span><span class="pf">%d</span><span class="s">&quot;</span> <span data-fsdocs-tip="fs3" data-fsdocs-tip-unique="6" class="rt">Settings</span><span class="pn">.</span><span data-fsdocs-tip="fs6" data-fsdocs-tip-unique="7" class="rt">Section1</span><span class="pn">.</span><span data-fsdocs-tip="fs7" data-fsdocs-tip-unique="8" class="id">intSetting</span>
+<span data-fsdocs-tip="fs5" data-fsdocs-tip-unique="9" class="fn">printfn</span> <span class="s">&quot;</span><span class="pf">%.2f</span><span class="s">&quot;</span> <span data-fsdocs-tip="fs3" data-fsdocs-tip-unique="10" class="rt">Settings</span><span class="pn">.</span><span data-fsdocs-tip="fs8" data-fsdocs-tip-unique="11" class="rt">Section2</span><span class="pn">.</span><span data-fsdocs-tip="fs9" data-fsdocs-tip-unique="12" class="id">floatSetting</span>
+<span data-fsdocs-tip="fs5" data-fsdocs-tip-unique="13" class="fn">printfn</span> <span class="s">&quot;</span><span class="pf">%s</span><span class="s">&quot;</span> <span data-fsdocs-tip="fs3" data-fsdocs-tip-unique="14" class="rt">Settings</span><span class="pn">.</span><span data-fsdocs-tip="fs8" data-fsdocs-tip-unique="15" class="rt">Section2</span><span class="pn">.</span><span data-fsdocs-tip="fs10" data-fsdocs-tip-unique="16" class="id">connection</span>
+</code></pre>
+<p>The getters read the INI file at its resolved path. Use <code>Settings.ConfigFileName</code> to see the path the getters use. Keep edited values compatible with the types inferred from the sample.</p>
 
-<span class="fsi">val it : int = </span>
-<span class="fsi">  2</span>
-</code></pre></td>
-</tr>
-</table>
+        <div popover class="fsdocs-tip" id="fs1">Multiple items<br />namespace FSharp<br /><br />--------------------<br />namespace Microsoft.FSharp</div>
+<div popover class="fsdocs-tip" id="fs2">namespace FSharp.Configuration</div>
+<div popover class="fsdocs-tip" id="fs3">type Settings = IniFile&lt;...&gt;</div>
+<div popover class="fsdocs-tip" id="fs4">type IniFile</div>
+<div popover class="fsdocs-tip" id="fs5">val printfn: format: Printf.TextWriterFormat&lt;&#39;T&gt; -&gt; &#39;T</div>
+<div popover class="fsdocs-tip" id="fs6">type Section1 =
+  static member intSetting: int
+  static member stringSetting: string</div>
+<div popover class="fsdocs-tip" id="fs7">property IniFile&lt;...&gt;.Section1.intSetting: int with get<br /><em>Returns the value from Sample.ini from section Section1 with key intSetting</em></div>
+<div popover class="fsdocs-tip" id="fs8">type Section2 =
+  static member boolSetting: bool
+  static member connection: string
+  static member emptySetting: string
+  static member floatSetting: float</div>
+<div popover class="fsdocs-tip" id="fs9">property IniFile&lt;...&gt;.Section2.floatSetting: float with get<br /><em>Returns the value from Sample.ini from section Section2 with key floatSetting</em></div>
+<div popover class="fsdocs-tip" id="fs10">property IniFile&lt;...&gt;.Section2.connection: string with get<br /><em>Returns the value from Sample.ini from section Section2 with key connection</em></div>
 
-<div class="tip" id="fs1">Multiple items<br />namespace FSharp<br /><br />--------------------<br />namespace Microsoft.FSharp</div>
-<div class="tip" id="fs2">namespace FSharp.Configuration</div>
-<div class="tip" id="fs3">type IniFileType = IniFile&lt;...&gt;<br /><br />Full name: IniTypeProvider.IniFileType</div>
-<div class="tip" id="fs4">type IniFile<br /><br />Full name: FSharp.Configuration.IniFile</div>
-
-        </div>
-        <div class="span3">
-          <img src="./img/logo.png" alt="FSharp.Configuration" style="width:150px;margin:10px" />
-          <ul class="nav nav-list" id="menu" style="margin-top: 20px;">
-            <li class="nav-header">FSharp.Configuration</li>
-            <li><a href="./index.html">Home page</a></li>
-            <li class="divider"></li>
-            <li><a href="https://www.nuget.org/packages/FSharp.Configuration">Get Library via NuGet</a></li>
-            <li><a href="http://github.com/fsprojects/FSharp.Configuration">Source Code on GitHub</a></li>
-            <li><a href="./license.html">License</a></li>
-            <li><a href="./release-notes.html">Release Notes</a></li>
-            
-            <li class="nav-header">Getting started</li>
-            <li><a href="./AppSettingsProvider.html">AppSettingsProvider</a></li>
-            <li><a href="./ResXProvider.html">ResXProvider</a></li>
-            <li><a href="./YamlConfigProvider.html">YamlConfigProvider</a></li>
-            <li><a href="./IniTypeProvider.html">IniTypeProvider</a></li>
-        </div>
-      </div>
     </div>
-    <a href="http://github.com/fsprojects/FSharp.Configuration"><img style="position: absolute; top: 0; right: 0; border: 0;" src="https://s3.amazonaws.com/github/ribbons/forkme_right_gray_6d6d6d.png" alt="Fork me on GitHub"></a>
-  </body>
-  </html>
+</main>
+<aside id="fsdocs-page-menu">
+    <p id="on-this-page">On this page</p>
+    <ul>
+  <li class="level-1">
+    <a href="#IniTypeProvider">
+      IniTypeProvider
+    </a>
+  </li>
+</ul>
+</aside>
+<dialog>
+    <input type="search" placeholder="Search docs" />
+    <div class="results">
+        <ul></ul>
+        <p class="empty">Type something to start searching.</p>
+    </div>
+</dialog>
+<script type="module" src="/FSharp.Configuration/content/fsdocs-tips.js"></script>
+<script type="module" src="/FSharp.Configuration/content/fsdocs-theme-toggle.js"></script>
+<script type="module" src="/FSharp.Configuration/content/fsdocs-details-toggle.js"></script>
+<script type="module" src="/FSharp.Configuration/content/fsdocs-theme.js"></script>
+<script type="module" src="/FSharp.Configuration/content/fsdocs-search.js"></script>
+<script type="module" src="/FSharp.Configuration/content/fsdocs-copy-button.js"></script>
+
+</body>
+</html>

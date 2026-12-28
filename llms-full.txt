@@ -1,0 +1,186 @@
+# FSharp.Configuration
+
+## Docs
+
+### [FSharp.Configuration](/FSharp.Configuration/index.md)
+
+FSharp.Configuration
+FSharp.Configuration gives F# code typed access to configuration files and embedded resources. The NuGet package targets .NET Standard 2.0 and .NET 10.
+Install
+From your F# project directory:
+dotnet add package FSharp.Configuration
+
+In an F# script, use #r "nuget: FSharp.Configuration". To use ResX resources from a script, declare the provided type in a compiled project first.
+Choose a provider
+
+AppSettings: application settings and connection strings from XML .config files.
+IniFile: read values from INI sections and keys.
+ResXProvider: read resources embedded in a compiled project.
+YamlConfig: load, update, and save typed YAML settings.
+
+Project links
+
+NuGet package
+Source and build instructions
+Report an issue
+Release notes
+Apache License 2.0
+
+### [IniTypeProvider](/FSharp.Configuration/IniTypeProvider.md)
+
+IniTypeProvider
+IniFile exposes INI sections and keys as read-only properties. The sample file determines the available properties and their types: integers, booleans, floating-point numbers, or strings.
+Save this as Sample.ini next to your script:
+[Section1]
+intSetting = 2
+stringSetting = stringValue
+
+[Section2]
+; Comments go on their own line.
+floatSetting = 1.23
+boolSetting = true
+emptySetting =
+connection = DataSource=example;UserName=sample
+
+A semicolon after a value is part of that value, not the start of an inline comment. An empty value is an empty string.
+Start your F# script with this package reference. In a compiled project, add the NuGet package instead.
+#r "nuget: FSharp.Configuration"
+
+Use the section and key names to read the values:
+open FSharp.Configuration
+
+type Settings = IniFile<"Sample.ini">
+
+printfn "%d" Settings.Section1.intSetting
+printfn "%.2f" Settings.Section2.floatSetting
+printfn "%s" Settings.Section2.connection
+
+The getters read the INI file at its resolved path. Use Settings.ConfigFileName to see the path the getters use. Keep edited values compatible with the types inferred from the sample.
+
+### [YamlConfigProvider](/FSharp.Configuration/YamlConfigProvider.md)
+
+YamlConfigProvider
+YamlConfig uses sample YAML to generate .NET types. A new instance starts with the sample values. Loading YAML later updates that instance without changing the generated schema.
+Read and update settings
+Save this as Config.yaml next to your script:
+Server:
+  Host: localhost
+  Port: 8080
+
+Start your F# script with this package reference. In a compiled project, add the NuGet package instead.
+#r "nuget: FSharp.Configuration"
+
+Create an instance and apply changes from another YAML document:
+open FSharp.Configuration
+
+type YamlSettings = YamlConfig<"Config.yaml">
+let settings = YamlSettings()
+printfn "%s:%d" settings.Server.Host settings.Server.Port // localhost:8080
+
+settings.Server.Port <- 8081
+settings.LoadText("Server:\n  Host: example.net")
+printfn "%s:%d" settings.Server.Host settings.Server.Port // example.net:8081
+
+Keys omitted during a load keep their current values. New keys do not become properties. Use Load(path) to read updates from a file instead of a string.
+To write the current values to a separate file, call settings.Save("UpdatedConfig.yaml"). This replaces the contents if the destination already exists. The parameterless Save() writes to the last file path successfully used to load settings; it does not implicitly write back to the sample.
+Static parameters
+
+Parameter
+Meaning
+
+FilePath
+Path to the sample YAML file.
+
+YamlText
+Inline sample YAML. Supply either FilePath or YamlText.
+
+ReadOnly (default: false)
+Removes the generated property setters. The instance can still be updated by loading YAML.
+
+InferTypesFromStrings (default: true)
+Infers types such as numbers, booleans, TimeSpan, Guid, and Uri from matching strings. Set this to false to preserve strings such as '001'.
+
+For a list of maps, the first item defines the available fields. Each item contributes its own default values for those fields. If a sample list is empty and no item type can be inferred, it can later hold scalar values as objects.
+The Changed event
+Loading a change can raise Changed on the affected map and its ancestors. Assigning a property directly does not raise the event.
+settings.Server.Changed.Add(fun _ -> printfn "Server changed")
+settings.LoadText("Server:\n  Port: 9090")
+
+Use the generated types from C#
+In an F# class library that references the package, add Config.yaml next to the project file and compile this declaration:
+namespace MyLibrary
+
+open FSharp.Configuration
+
+type Settings = YamlConfig<"Config.yaml">
+
+Add a project reference to the F# library from your C# project. The constructor uses the compiled defaults; the sample YAML file is not needed at runtime unless you want to load it explicitly.
+var settings = new MyLibrary.Settings();
+System.Console.WriteLine(settings.Server.Port); // 8080
+
+### [AppSettingsProvider](/FSharp.Configuration/AppSettingsProvider.md)
+
+AppSettingsProvider
+AppSettings provides typed access to the <appSettings> and <connectionStrings> sections of a .NET XML configuration file.
+Read settings in an F# script
+Save this as app.config next to your script:
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <appSettings>
+    <add key="Test2" value="Some Test Value 5" />
+    <add key="TestInt" value="102" />
+  </appSettings>
+  <connectionStrings>
+    <add name="Test" connectionString="Server=.;Database=SomeDatabase;Integrated Security=true" />
+  </connectionStrings>
+</configuration>
+
+Start your script with this package reference. In a compiled project, add the NuGet package instead.
+#r "nuget: FSharp.Configuration"
+
+Then select the file you want to read and access its typed settings:
+open System.IO
+open FSharp.Configuration
+
+type Settings = AppSettings<"app.config">
+
+let configPath = Path.Combine(__SOURCE_DIRECTORY__, "app.config")
+Settings.SelectExecutableFile configPath
+
+printfn "%s" Settings.Test2
+printfn "%d" Settings.TestInt
+printfn "%s" Settings.ConnectionStrings.Test
+
+Design-time sample vs. runtime file
+The file passed to AppSettings<...> is the design-time sample. It determines which properties are available and their types. Settings.ConfigFileName reports its resolved path, not necessarily the file you are reading at runtime.
+At runtime the provider defaults to the current process's configuration, not the sample file. This is why the script explicitly selects app.config. SelectExecutableFile accepts an existing executable or .config path. If the selected path does not exist, the provider falls back to the current process's configuration.
+Assigning to a provided setting or connection string saves the change to the selected runtime configuration immediately. Use a copy of the file when experimenting with writes.
+
+### [ResXProvider](/FSharp.Configuration/ResXProvider.md)
+
+ResXProvider
+ResXProvider exposes typed properties for resources embedded in a compiled assembly.
+Read resources from a compiled project
+
+Add the FSharp.Configuration NuGet package to an SDK-style F# class library.
+Add Resource1.resx next to the project file. It defines a string named Greetings. The SDK embeds .resx files by default.
+Add a source file to the project and declare the provided type:
+
+module MyLibrary.Resources
+
+open FSharp.Configuration
+
+type Resource1 = ResXProvider<"Resource1.resx">
+
+Reference that library from your application and read the generated property:
+printfn "%s" MyLibrary.Resources.Resource1.Greetings // Hello World!
+
+Starting with 4.1.0, ResXProvider is generative. Use a named alias as shown above; accessing ResXProvider<"Resource1.resx">.Greetings directly does not compile. The property reads resources from the assembly that defines the alias, even when called from another assembly.
+Read compiled resources from an F# script
+Scripts do not embed resources. If you declare the provided type in a script, reading its properties throws NotSupportedException.
+Build the library in Release, then put the script next to the library project. This example assumes the library is named MyLibrary and targets net10.0. Use the same package version in the script and the library.
+#r "nuget: FSharp.Configuration"
+#r "bin/Release/net10.0/MyLibrary.dll"
+
+printfn "%s" MyLibrary.Resources.Resource1.Greetings // Hello World!
+

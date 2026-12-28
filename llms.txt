@@ -1,0 +1,9 @@
+# FSharp.Configuration
+
+## Docs
+
+- [FSharp.Configuration](/FSharp.Configuration/index.md)
+- [IniTypeProvider](/FSharp.Configuration/IniTypeProvider.md)
+- [YamlConfigProvider](/FSharp.Configuration/YamlConfigProvider.md)
+- [AppSettingsProvider](/FSharp.Configuration/AppSettingsProvider.md)
+- [ResXProvider](/FSharp.Configuration/ResXProvider.md)
