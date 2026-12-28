@@ -57,6 +57,21 @@ let config = TestConfig()
 
 ![alt text](img/YamlConfigProvider.png "Intellisense for YamlConfig")
 
+Static parameters
+-----------------
+
+`YamlConfig` accepts these static parameters:
+
+- `FilePath`: path to the YAML file.
+- `YamlText`: YAML as a string. Mutually exclusive with `FilePath`.
+- `ReadOnly` (default `false`): when `true`, the generated properties are read-only.
+- `InferTypesFromStrings` (default `true`): when `true`, quoted or plain YAML strings are converted to numbers, booleans, `TimeSpan`, `Guid` or `Uri` values where they match. Set it to `false` to keep values such as `'001'` as strings.
+
+For example:
+
+    [lang=fsharp]
+    type Config = YamlConfig<FilePath="Config.yaml", ReadOnly=true, InferTypesFromStrings=false>
+
 Reading and writing from the config
 -----------------------------------
 
