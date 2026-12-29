@@ -18,7 +18,7 @@ engine:
   copilot-sdk: true
 
 on:
-  schedule: daily
+  # schedule: daily
   workflow_dispatch:
     inputs:
       command:
